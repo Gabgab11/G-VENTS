@@ -35,8 +35,7 @@
         "APP_ENV": "staging",
         "API_URL": "https://api-staging.gventz.com",
         "NEXT_PUBLIC_SITE_URL": "https://staging.gventz.com",
-        // Languages switched on (Change 3): all seven on staging for review. Production has none
-        // here, so it stays English until every language has passed native review (D76).
+        // Languages switched on (Change 3): all seven, as in production (switched on 2026-11-28).
         "NEXT_PUBLIC_LANGUAGES": "en,es,fr,de,zh-Hans,pt,ar"
       },
       "r2_buckets": [{ "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "gventz-web-cache-staging" }],
@@ -58,7 +57,10 @@
       "vars": {
         "APP_ENV": "production",
         "API_URL": "https://api.gventz.com",
-        "NEXT_PUBLIC_SITE_URL": "https://gventz.com"
+        "NEXT_PUBLIC_SITE_URL": "https://gventz.com",
+        // Languages switched on 2026-11-28 (owner decision, superseding "English until native
+        // review", D76). Same list as staging; English stays the default, without a prefix.
+        "NEXT_PUBLIC_LANGUAGES": "en,es,fr,de,zh-Hans,pt,ar"
       },
       "r2_buckets": [{ "binding": "NEXT_INC_CACHE_R2_BUCKET", "bucket_name": "gventz-web-cache-production" }],
       "durable_objects": {
