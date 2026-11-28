@@ -57,10 +57,12 @@ feature branch ──PR──▶ development ──PR──▶ staging ──rel
   - merging into `staging` applies new migrations to `gvents-staging` automatically;
   - production is migrated only by hand: Actions → Database migrations → Run workflow from `staging`, target `production`, confirm with "apply to production". The production release waits for this, so the database is always ready before the new code goes live.
 
-Release order: migrations, then the API, then the website.
+Release order: migrations, then the API, then the website. There is no hotfix path: `main` only deploys code that already ran on staging, so a fix goes through `development` → `staging` → `main`.
+
+Production serves all seven languages (`en` at `/`, then `/es`, `/fr`, `/de`, `/zh`, `/pt`, `/ar`) since 2026-11-28. Monitoring (Grafana uptime checks on `/` and `/fr`, alert emails) is defined in gventz-api `ops/grafana/`.
 
 If a gate fails, nothing reaches production: the workflow opens (or comments on) a GitHub issue labelled `deploy-failure`, and posts to Slack when `SLACK_WEBHOOK_URL` is set. It stops when:
-- `main` has commits that `staging` doesn't: merge `main` into `staging` first.
+- `main` has commits that `staging` doesn't: merge `main` into `staging` first. (Old release merge commits that change no files don't count: the gate compares the code, by tree.)
 - production is missing a migration: run Database migrations for production, then re-run the workflow.
 - the production API is behind the website: release gventz-api first, then re-run the workflow.
 

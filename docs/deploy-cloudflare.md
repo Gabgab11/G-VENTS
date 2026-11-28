@@ -94,7 +94,6 @@ empty value and nothing fails loudly. This cost two staging builds on 2026-11-21
 | secret | `SUPABASE_STAGING_REF` | **yes** | staging project ref (migrate.yml, already required by it) | migrate.yml |
 | secret | `SUPABASE_STAGING_DB_PASSWORD` | **yes** | staging database password (migrate.yml) | migrate.yml |
 | secret | `SLACK_WEBHOOK_URL` | no | optional; failure alerts | deploy.yml `notify` |
-| secret | `VERCEL_AUTOMATION_BYPASS_SECRET` | **yes** | used only by the removed `promote.yml`; the website left Vercel on 2026-11-10, so delete it | none |
 | variable | `PRODUCTION_API_URL` | **yes** | `https://api.gventz.com`, for the API contract gate (public) | `promotion-gates`, `production-gates` |
 | variable | `STAGING_NEXT_PUBLIC_SUPABASE_URL` | **yes** | required; staging Supabase URL (public, inlined in the browser bundle) | `staging` |
 | variable | `PRODUCTION_NEXT_PUBLIC_SUPABASE_URL` | **yes** | required; production Supabase URL | `production` |
@@ -112,10 +111,13 @@ empty value and nothing fails loudly. This cost two staging builds on 2026-11-21
 | variable | `PRODUCTION_URL` | **yes** | optional; `https://gventz.com` after cutover | `production`, `notify` |
 
 Not settings: `API_URL`, `NEXT_PUBLIC_SITE_URL` and `NEXT_PUBLIC_LANGUAGES` (committed in `wrangler.jsonc`, see above).
+Both environments list all seven languages (`en,es,fr,de,zh-Hans,pt,ar`); production since 2026-11-28,
+replacing "English until native review" (D76). `scripts/cloudflare/wrangler-vars.test.mjs` asserts the
+exact list per environment.
 
-Also present but read by no workflow (delete them): the secrets `STAGING_NEXT_PUBLIC_LANGUAGES`
-(replaced by `wrangler.jsonc` in #76), `STAGING_NEXT_PUBLIC_SUPABASE_ANON_KEY` and
-`PRODUCTION_NEXT_PUBLIC_SUPABASE_ANON_KEY` (the workflow reads the variables of the same names).
+Repository settings re-checked on 2026-11-28 (names only): the unused secrets `VERCEL_AUTOMATION_BYPASS_SECRET`,
+`STAGING_NEXT_PUBLIC_LANGUAGES` and the duplicate `*_NEXT_PUBLIC_SUPABASE_ANON_KEY` secrets are gone;
+`SLACK_WEBHOOK_URL` is not set, so failures open a `deploy-failure` issue only.
 
 Worker secrets are uploaded **with** each deployment (`wrangler deploy --secrets-file`, a 0600 temp
 file deleted afterwards), so GitHub stays their source of truth and they never appear on a command
@@ -131,7 +133,12 @@ environment again. The existing `Production`, `Preview` (Vercel's) and `staging`
 left alone.
 
 To keep a human check on production, protect `main` with a ruleset: pull request required,
-1 approval, required checks `ci / verify` and `ci / migrations`.
+1 approval, required checks `ci / verify` and `ci / migrations`. **Not set on 2026-11-28** (no branch
+protection or ruleset on `main`); the repository is public, so rulesets are available on the free plan.
+
+**There is no hotfix path.** `main` only takes the `staging` → `main` pull request: `tested-on-staging.sh`
+refuses any tree that hasn't deployed and smoke-tested on staging, so a fix branch straight into `main`
+never deploys. A fix goes through `development` → `staging` → `main` like any change.
 
 ### Security trade-off of repository-level secrets
 
@@ -179,7 +186,8 @@ staging (for example #76 to #80). Nothing is pushed to `staging` or `main` direc
      only when the site reaches the staging API). `/` must also **render the home page**: its
      `<main class="hp …">` present and no `<h1>Something went wrong</h1>`, because the error page can
      answer 200 (incident 2026-11-20). Grafana's synthetic check `gventz-web-home-*` uses the same two
-     patterns (gventz-api `ops/grafana/synthetic-checks.json`). These run in the deploy job, so the
+     patterns (gventz-api `ops/grafana/synthetic-checks.json`), and `gventz-web-lang-production` (gventz-api
+     #117) checks that `/fr` renders in French. These run in the deploy job, so the
      `staging` job succeeds only if they pass;
    - **promotion gate**: the production API must serve the gventz-api contract pinned in
      `api-contract.ref`, so **the website is never promoted ahead of its API**. It reads the pinned contract

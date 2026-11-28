@@ -47,6 +47,12 @@ Every schema change is a SQL file in `migrations/`, named `YYYYMMDDHHMMSS_descri
 | `20261114001600_events_touch_writer_bump.sql` | `events.updated_at` may be moved forward by its writer (Change 4, FR-29.3). |
 | `20261114001700_event_images.sql` | Up to 5 pictures per event (Change 4). |
 | `20261114001800_checkout_groups_recipients.sql` | Checkout: group tickets, ticket-type descriptions, tickets for other people, buyer phone (Change 4). |
+| `20261114001900_search.sql` | Header search (Change 5, FR-34): `pg_trgm` and `unaccent` in `extensions`, `public.search_fold()`, folded columns and trigram indexes for events (title, venue, city) and hosts (name, handle), ignoring case and accents. |
+| `20261114002000_profile_email_preferences.sql` | Email preferences on profiles (Change 5, FR-35): `email_announcements`, `email_followed_hosts`, `email_product`, all default true; plus an `event_members` user index. Tickets, receipts and security emails have no switch. |
+| `20261114002100_payment_providers.sql` | Flutterwave beside Paystack: provider checks widened, seven more payout countries, `payout_subaccounts` per provider, `orders.provider` fixed once written, `ledger_entries.provider` (Change 5, chunk 4). |
+| `20261114002200_registration_links.sql` | Registration links (Change 6, FR-41–FR-47): `registration_links` (cap, access code, share token, one default per event), `events.access_code`, link columns on tiers, questions, registrations and orders, backfilled to a default "General" link; triggers for the default link, one tier per segment link, and link counters. gventz-api only (RLS). |
+| `20261114002300_registration_links_not_null.sql` | `ticket_tiers.registration_link_id` and `event_questions.registration_link_id` become NOT NULL (expand/contract step 2). |
+| `20261114002400_ticket_tiers_default_link.sql` | A BEFORE INSERT trigger fills a missing `registration_link_id` with the event's default link (a safety net for direct inserts). |
 
 ## Testing locally
 
@@ -70,6 +76,9 @@ CI runs the same steps on every pull request and fails if the committed types ar
 - **Production:** by hand only: Actions → *Database migrations* → Run workflow from `staging` (or
   `main`), target `production`, and type `apply to production` in the confirm box. There is no
   approval step; the typed confirmation is the check. Read the dry-run list in the log.
+- **Backups:** both Supabase projects are on the Free plan (2026-11-28), which takes **no automatic
+  backups**. Take a manual `pg_dump` (Postgres 17 tools) before a production migration that rewrites
+  data; gventz-api `docs/runbooks/restore-database.md` has the commands.
 - **Order:** production migrations, then the gventz-api release that needs them, then the website.
   gventz-api's schema gate and this repository's production migration gate both refuse to release
   code whose migrations production lacks. Migrations expand before they contract, so the running
