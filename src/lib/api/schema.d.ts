@@ -18,7 +18,11 @@ export interface paths {
         get: operations["MeController_getMe_v1"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Delete my account
+         * @description Permanently deletes the signed-in account (Change 7): cancels every event they own (guests are notified), anonymizes their profile while keeping historical registrations and tickets, and removes their sign-in so they can't return and their email is freed. There is no recovery. Needs the typed confirmation phrase.
+         */
+        delete: operations["MeController_deleteMe_v1"];
         options?: never;
         head?: never;
         /**
@@ -2484,6 +2488,13 @@ export interface components {
             avatarPath?: string | null;
             /** @description Only the switches sent change */
             emailPreferences?: components["schemas"]["UpdateEmailPreferencesDto"];
+        };
+        DeleteMeDto: {
+            /**
+             * @description Must equal the confirmation phrase "delete my account" (case- and space-insensitive); anything else is refused.
+             * @example delete my account
+             */
+            confirmation: string;
         };
         PlaceInputDto: {
             /** @example ChIJ5yQ8wTH1OxARr3hxS7yEvr0 */
@@ -5477,6 +5488,42 @@ export interface operations {
             };
             /** @description profile.unavailable */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    MeController_deleteMe_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeleteMeDto"];
+            };
+        };
+        responses: {
+            /** @description The account was deleted. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description auth.required, auth.invalid_token, auth.token_expired or auth.anonymous_not_allowed */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description account.confirmation_required */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

@@ -74,3 +74,9 @@
 }
 
 .dialogActions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--space-2); }
+
+/* Delete account (Change 7) */
+.dangerCard { border-color: var(--color-danger); }
+.dangerForm { display: grid; gap: var(--space-4); }
+.dangerIntro { margin: 0; color: var(--color-text-muted); }
+.dangerList { margin: 0; padding-inline-start: var(--space-5); display: grid; gap: var(--space-2); color: var(--color-text-muted); }
