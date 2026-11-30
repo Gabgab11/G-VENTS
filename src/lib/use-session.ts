@@ -54,7 +54,15 @@ export function loadSession(): Promise<BrowserSession> {
  * or out reloads the page, which starts afresh.
  */
 export function useSession(): BrowserSession {
-  const [session, setSession] = useState<BrowserSession>(SIGNED_OUT);
+  return useSessionAnswer() ?? SIGNED_OUT;
+}
+
+/**
+ * Like useSession, but null until /api/session has answered, for code that must not act on the
+ * signed-out placeholder (the idle sign-out would otherwise stop timing on every page load).
+ */
+export function useSessionAnswer(): BrowserSession | null {
+  const [session, setSession] = useState<BrowserSession | null>(null);
   useEffect(() => {
     let live = true;
     void loadSession().then((s) => { if (live) setSession(s); });
