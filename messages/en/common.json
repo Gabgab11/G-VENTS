@@ -66,5 +66,12 @@
     "online": "Online",
     "verified": "Verified",
     "verifiedHost": "Verified host"
+  },
+  "idle": {
+    "title": "Are you still there?",
+    "description": "To keep your account safe, we sign you out after {minutes, plural, one {# minute} other {# minutes}} without activity.",
+    "countdown": "Signing out in {seconds, plural, one {# second} other {# seconds}}.",
+    "stay": "Stay signed in",
+    "signOut": "Sign out now"
   }
 }

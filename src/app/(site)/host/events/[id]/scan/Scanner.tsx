@@ -4,6 +4,7 @@ import jsQR from "jsqr";
 import { useLocale, useTranslations } from "next-intl";
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Locale } from "@/i18n/languages";
+import { noteActivity } from "@/lib/idle-sign-out";
 import { scanTicket } from "./actions";
 import { scanScreen, type ScanScreen } from "./scan-screen";
 import { Button, Input } from "@/design";
@@ -34,6 +35,8 @@ export default function Scanner({ eventId, title }: { eventId: string; title: st
       if (last.current && last.current.code === code && now - last.current.at < SAME_CODE_PAUSE_MS) return;
       busy.current = true;
       last.current = { code, at: now };
+      // Scanning at the door is activity, though nobody touches the screen (idle sign-out).
+      noteActivity();
       const res = await scanTicket(eventId, code);
       const shown = res.scan ? scanScreen(res.scan, t, lang) : { tone: "red" as const, title: t("couldntCheck"), detail: res.error ?? "" };
       if (res.scan?.result === "green") setCount((n) => n + 1);

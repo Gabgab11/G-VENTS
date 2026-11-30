@@ -66,5 +66,12 @@
     "online": "On-line",
     "verified": "Verificado",
     "verifiedHost": "Organizador verificado"
+  },
+  "idle": {
+    "title": "Você ainda está aí?",
+    "description": "Para proteger sua conta, você é desconectado após {minutes, plural, one {# minuto} other {# minutos}} sem atividade.",
+    "countdown": "Saindo em {seconds, plural, one {# segundo} other {# segundos}}.",
+    "stay": "Continuar conectado",
+    "signOut": "Sair agora"
   }
 }
