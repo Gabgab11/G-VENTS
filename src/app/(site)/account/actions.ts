@@ -99,6 +99,30 @@ export async function signOutEverywhere(): Promise<void> {
   redirect("/");
 }
 
+/**
+ * Deletes the account for good (Change 7, D112-D116): gventz-api cancels the host's events, scrubs
+ * the profile and removes the Supabase sign-in; then we end the (now-deleted) session here and go
+ * home. The typed phrase is checked client-side and again by the API. No undo.
+ */
+export async function deleteAccount(formData: FormData): Promise<void> {
+  await requireUser("/account");
+  const confirmation = String(formData.get("confirmation") ?? "");
+  let deleted = false;
+  try {
+    await (await api()).DELETE("/v1/me", { body: { confirmation } });
+    deleted = true;
+  } catch (error) {
+    if (!(error instanceof ApiError)) console.error("[account] delete account", error);
+  }
+  if (!deleted) redirect("/account?delete=failed#danger");
+
+  // The account is gone; clear this device's session (its tokens no longer refresh) and leave.
+  const supabase = await createSupabaseServerClient();
+  await supabase.auth.signOut({ scope: "local" });
+  revalidatePath("/", "layout");
+  redirect("/");
+}
+
 /** Removes a passkey or the authenticator app from the account page (needs a confirmed session). */
 export async function removeSecurityMethod(formData: FormData): Promise<void> {
   await requireUser("/account");

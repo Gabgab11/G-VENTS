@@ -259,6 +259,17 @@
       "cancel": "Cancelar",
       "close": "Fechar",
       "failed": "Não foi possível sair de todos os dispositivos. Tente novamente."
+    },
+    "danger": {
+      "title": "Delete account",
+      "intro": "Deleting your account is permanent. There is no undo and no grace period.",
+      "consequenceEvents": "Every event you host is cancelled and your guests are notified.",
+      "consequenceData": "Your name, email, phone and photo are removed. Your past tickets and registrations stay on record but no longer show who you are.",
+      "consequenceSignIn": "You are signed out and cannot sign back in. Your email is freed, so you could sign up again from scratch.",
+      "typeToConfirm": "Type <b>{phrase}</b> to confirm.",
+      "button": "Delete my account",
+      "deleting": "Deleting…",
+      "failed": "We could not delete your account. Please try again."
     }
   }
 }

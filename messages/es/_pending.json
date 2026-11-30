@@ -1,6 +1,15 @@
 {
   "note": "Messages still in English, waiting for translation (Change 3, S5).",
   "ids": [
+    "account.page.danger.button",
+    "account.page.danger.consequenceData",
+    "account.page.danger.consequenceEvents",
+    "account.page.danger.consequenceSignIn",
+    "account.page.danger.deleting",
+    "account.page.danger.failed",
+    "account.page.danger.intro",
+    "account.page.danger.title",
+    "account.page.danger.typeToConfirm",
     "dashboard.accessCode.code",
     "dashboard.accessCode.errors.accessCode",
     "dashboard.accessCode.hint",
