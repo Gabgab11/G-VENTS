@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import SiteFooter from "@/design/layout/SiteFooter";
 import FooterGate from "@/design/layout/FooterGate";
 import RootShell, { baseMetadata, baseViewport } from "@/app/RootShell";
+import IdleSignOut from "@/components/IdleSignOut";
 import LanguageHint from "@/components/LanguageHint";
 import { pickAreas, PUBLIC_CLIENT_AREAS } from "@/i18n/messages";
 import { routing } from "@/i18n/routing";
@@ -39,6 +40,7 @@ export default async function PublicLayout({ children, params }: { children: Rea
         <LanguageHint />
         {children}
         <FooterGate><SiteFooter /></FooterGate>
+        <IdleSignOut />
       </NextIntlClientProvider>
     </RootShell>
   );

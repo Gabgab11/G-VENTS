@@ -66,5 +66,12 @@
     "online": "线上",
     "verified": "已认证",
     "verifiedHost": "已认证主办方"
+  },
+  "idle": {
+    "title": "您还在吗？",
+    "description": "为保护您的账户安全，{minutes, plural, other {# 分钟}}无操作后将自动退出登录。",
+    "countdown": "{seconds, plural, other {# 秒}}后退出登录。",
+    "stay": "保持登录",
+    "signOut": "立即退出登录"
   }
 }
