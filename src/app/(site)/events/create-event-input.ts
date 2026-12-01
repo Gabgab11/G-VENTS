@@ -115,6 +115,8 @@ export function createEventBody(formData: FormData, paid: PaidSetup = null, t: T
 
   const limit = Number(field(formData, "per_buyer_limit") || "10");
   if (!Number.isInteger(limit) || limit < 1 || limit > 10) return { error: t(`${V}.perBuyer`) };
+  // Change 8: the host must agree to the Terms (the API re-checks termsAccepted).
+  if (!checkbox(formData, "terms_accepted")) return { error: t(`${V}.terms`) };
 
   const theme = field(formData, "cover_theme");
   const description = field(formData, "description");
@@ -135,6 +137,7 @@ export function createEventBody(formData: FormData, paid: PaidSetup = null, t: T
     coverTheme: (isThemeKey(theme) ? theme : "minimal") as CreateEventBody["coverTheme"],
     perBuyerLimit: limit,
     publish: field(formData, "intent") === "publish",
+    termsAccepted: true,
     // Who pays the fees on paid tickets (FE4/FE5); host_absorbs unless the host chose otherwise.
     feeChoice: field(formData, "fee_choice") === "guest_pays" ? "guest_pays" : "host_absorbs",
   };

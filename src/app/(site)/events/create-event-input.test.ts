@@ -25,6 +25,7 @@ const base: [string, string][] = [
   ["intent", "publish"],
   ["show_attendee_count", "on"],
   ["cover_theme", "ocean"],
+  ["terms_accepted", "on"],
 ];
 
 describe("createEventBody", () => {
@@ -42,8 +43,13 @@ describe("createEventBody", () => {
       coverTheme: "ocean",
       perBuyerLimit: 4,
       publish: true,
+      termsAccepted: true,
       feeChoice: "host_absorbs",
     });
+  });
+
+  it("Change 8: needs the Terms agreed", () => {
+    expect(createEventBody(form(base.filter(([k]) => k !== "terms_accepted")))).toEqual({ error: "Agree to the Terms & Conditions to continue." });
   });
 
   it("drops place details that didn't come together, and the city/address that came with them", () => {

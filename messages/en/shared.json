@@ -1,5 +1,8 @@
 {
   "hostProfile": { "verified": "Verified host" },
+  "legal": {
+    "agreeTerms": "I agree to the <terms>Terms & Conditions</terms>"
+  },
   "errorPage": {
     "title": "Something went wrong",
     "body": "We couldn't load this page. Please try again in a moment.",

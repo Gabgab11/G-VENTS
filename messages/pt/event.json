@@ -181,6 +181,7 @@
     "chooseTicket": "Escolha pelo menos um ingresso.",
     "ticketRange": "Escolha entre 1 e 10 ingressos.",
     "nonRefundable": "Marque \"{text}\" para continuar.",
+    "terms": "Agree to the Terms & Conditions to continue.",
     "codeFormat": "Informe um código de 3 a 32 letras, números, - ou _.",
     "phoneRequired": "Introduza o seu número de telefone.",
     "phoneInvalid": "Introduza um número de telefone válido para o país escolhido.",

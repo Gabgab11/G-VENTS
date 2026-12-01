@@ -10,7 +10,9 @@ import TicketTypeInfo from "./tickets/TicketTypeInfo";
 import { groupSizeOf, isSoldOut, summaryLine, ticketTypesInOrder } from "@/lib/group-tickets";
 import { useFormValid } from "./use-form-valid";
 import { useCheckout } from "./tickets/use-checkout";
-import { Button, Card, CardHeader, Select, cx } from "@/design";
+import { useFormat } from "@/i18n/format-hooks";
+import { localizedPath } from "@/i18n/routing";
+import { Button, Card, CardHeader, Checkbox, Link, Select, cx } from "@/design";
 import b from "./tickets/Booking.module.css";
 
 type Props = {
@@ -41,6 +43,8 @@ export default function OrderForm({ eventId, ticketTypes, questions, perBuyerLim
   const tp = useTranslations("event.paid");
   const tk = useTranslations("event.tickets");
   const tv = useTranslations("event.verify");
+  const root = useTranslations();
+  const format = useFormat();
   const [state, action, pending] = useActionState<OrderState, FormData>(placeOrder, undefined);
   const first = ticketTypes.find((tt) => !isSoldOut(tt));
   const [qty, setQty] = useState<Record<string, number>>(first ? { [first.id]: 1 } : {});
@@ -91,6 +95,11 @@ export default function OrderForm({ eventId, ticketTypes, questions, perBuyerLim
             <div className={b.line} key={tt.id}><span>{summaryLine(tb, tt.name, qty[tt.id] ?? 0, groupSizeOf(tt))}</span><span>{tb("free")}</span></div>
           ))}
           <div className={cx(b.line, b.total)}><span>{tp("total")}</span><span>{tb("free")}</span></div>
+        </div>
+
+        <div className={b.terms}>
+          <Checkbox name="terms_accepted" required className={b.check}
+            label={root.rich("shared.legal.agreeTerms", { terms: (c) => <Link href={localizedPath("/terms", format.lang)} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>{c}</Link> })} />
         </div>
 
         {state?.error && <p className={b.error} role="alert">{state.error}</p>}

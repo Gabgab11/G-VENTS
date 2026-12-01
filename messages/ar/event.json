@@ -181,6 +181,7 @@
     "chooseTicket": "اختر تذكرة واحدة على الأقل.",
     "ticketRange": "اختر من 1 إلى 10 تذاكر.",
     "nonRefundable": "ضع علامة على «{text}» للمتابعة.",
+    "terms": "Agree to the Terms & Conditions to continue.",
     "codeFormat": "أدخل رمزًا من 3 إلى 32 حرفًا أو رقمًا أو - أو _.",
     "phoneRequired": "أدخل رقم هاتفك.",
     "phoneInvalid": "أدخل رقم هاتف صالحًا للدولة التي اخترتها.",

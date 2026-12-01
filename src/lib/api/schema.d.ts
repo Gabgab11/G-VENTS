@@ -2596,6 +2596,8 @@ export interface components {
             perBuyerLimit?: number;
             /** @description Create it published straight away */
             publish?: boolean;
+            /** @description Change 8: the host ticked "I agree to the Terms & Conditions". Must be true. */
+            termsAccepted: boolean;
             /**
              * @description Paid tickets (M5, D42). Optional; host_absorbs when absent. host_absorbs = guests pay the price and fees come out of your share; guest_pays = fees are added on top so you receive the full price
              * @enum {string}
@@ -3343,6 +3345,8 @@ export interface components {
         PlaceOrderDto: {
             /** @description 1-20 lines, 1-10 purchases in total (a group purchase is one, and counts once against perBuyerLimit). Ticket types may repeat. */
             lines: components["schemas"]["OrderLineInputDto"][];
+            /** @description Change 8: the guest ticked "I agree to the Terms & Conditions". Must be true. */
+            termsAccepted: boolean;
             /**
              * @description guestNames[i] names ticket i+1; blank for none. Ticket 1 defaults to the buyer, others to "Guest of {buyer}". A recipient's name takes the place of the guest name.
              * @example [
@@ -4879,6 +4883,8 @@ export interface components {
             code?: string;
             /** @description The guest ticked "I understand tickets are non-refundable, except if the event is cancelled" (CK3). Must be true. */
             nonRefundableAccepted: boolean;
+            /** @description Change 8: the guest ticked "I agree to the Terms & Conditions". Must be true. */
+            termsAccepted: boolean;
             /** @description guestNames[i] names ticket i+1; blank for none. A recipient's name takes the place of the guest name. */
             guestNames?: string[];
             /** @description Tickets for other people (D89): recipients[i] gets ticket i+2 (ticket 1 is yours) with their name, and when an email is given it is sent there once the order is confirmed or paid. At most 20, and at most the order's tickets minus one; the rest stay with you, and you see every ticket in My tickets. 400 order.recipients_too_many, order.recipient_name_invalid, order.recipient_email_invalid, order.recipient_is_buyer, order.recipients_exceed_tickets */

@@ -220,7 +220,8 @@
     "country": "Escolha um país da lista.",
     "venue": "Informe o nome do local.",
     "groupSize": "O bilhete de grupo \"{name}\" deve dar entrada a 2 a 20 pessoas.",
-    "ticketDescription": "A descrição de \"{name}\" pode ter até {max} caracteres."
+    "ticketDescription": "A descrição de \"{name}\" pode ter até {max} caracteres.",
+    "terms": "Agree to the Terms & Conditions to continue."
   },
   "save": {
     "failed": "Não conseguimos salvar o evento. Tente novamente.",

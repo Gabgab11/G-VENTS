@@ -11,7 +11,7 @@ const QUANTITY_FIELD = /^qty_([0-9a-f-]{36})$/i;
 const MAX_TICKETS = 10;
 
 /** Why a form can't be sent: a message id under event.errors (Change 3); the action shows it in the reader's language. */
-export type OrderInputError = "chooseTicket" | "ticketRange" | "nonRefundable" | "phoneRequired" | "phoneInvalid" | RecipientError;
+export type OrderInputError = "chooseTicket" | "ticketRange" | "nonRefundable" | "terms" | "phoneRequired" | "phoneInvalid" | RecipientError;
 
 const GENDERS = ["female", "male", "unspecified"] as const;
 export const PHONE_COUNTRY_FIELD = "buyer_phone_country";
@@ -40,6 +40,8 @@ export function placeOrderBody(formData: FormData): PlaceOrderBody | { error: Or
   const total = lines.reduce((sum, l) => sum + l.quantity, 0);
   if (total < 1) return { error: "chooseTicket" };
   if (total > MAX_TICKETS) return { error: "ticketRange" };
+  // Change 8: the guest must agree to the Terms (the API re-checks termsAccepted).
+  if (formData.get("terms_accepted") !== "on") return { error: "terms" };
 
   const typedPhone = field(formData, PHONE_FIELD, 40);
   if (!typedPhone) return { error: "phoneRequired" };
@@ -55,6 +57,7 @@ export function placeOrderBody(formData: FormData): PlaceOrderBody | { error: Or
   const buyerName = field(formData, "buyer_name", 120);
   return {
     lines,
+    termsAccepted: true,
     ...(people.recipients.length > 0 ? { recipients: people.recipients } : {}),
     buyerPhone,
     ...(buyerGender ? { buyerGender } : {}),

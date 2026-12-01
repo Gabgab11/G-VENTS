@@ -220,7 +220,8 @@
     "country": "Wählen Sie ein Land aus der Liste.",
     "venue": "Geben Sie den Namen des Veranstaltungsorts ein.",
     "groupSize": "Das Gruppenticket „{name}“ muss 2 bis 20 Personen Einlass gewähren.",
-    "ticketDescription": "Die Beschreibung von „{name}“ darf höchstens {max} Zeichen lang sein."
+    "ticketDescription": "Die Beschreibung von „{name}“ darf höchstens {max} Zeichen lang sein.",
+    "terms": "Agree to the Terms & Conditions to continue."
   },
   "save": {
     "failed": "Wir konnten das Event nicht speichern. Bitte versuchen Sie es erneut.",
