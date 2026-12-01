@@ -220,7 +220,8 @@
     "country": "Choisissez un pays dans la liste.",
     "venue": "Indiquez le nom du lieu.",
     "groupSize": "Le billet de groupe « {name} » doit faire entrer de 2 à 20 personnes.",
-    "ticketDescription": "La description de « {name} » peut compter jusqu'à {max} caractères."
+    "ticketDescription": "La description de « {name} » peut compter jusqu'à {max} caractères.",
+    "terms": "Agree to the Terms & Conditions to continue."
   },
   "save": {
     "failed": "Nous n’avons pas pu enregistrer l’événement. Veuillez réessayer.",

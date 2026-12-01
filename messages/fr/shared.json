@@ -2,6 +2,9 @@
   "hostProfile": {
     "verified": "Organisateur vérifié"
   },
+  "legal": {
+    "agreeTerms": "I agree to the <terms>Terms & Conditions</terms>"
+  },
   "errorPage": {
     "title": "Une erreur s'est produite",
     "body": "Nous n'avons pas pu charger cette page. Veuillez réessayer dans un instant.",

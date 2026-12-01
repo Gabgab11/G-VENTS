@@ -10,6 +10,7 @@
     "account.page.danger.intro",
     "account.page.danger.title",
     "account.page.danger.typeToConfirm",
+    "createEvent.validation.terms",
     "dashboard.accessCode.code",
     "dashboard.accessCode.errors.accessCode",
     "dashboard.accessCode.hint",
@@ -78,6 +79,8 @@
     "event.access.leadNamed",
     "event.access.submit",
     "event.access.title",
-    "event.summary.accessNote"
+    "event.errors.terms",
+    "event.summary.accessNote",
+    "shared.legal.agreeTerms"
   ]
 }

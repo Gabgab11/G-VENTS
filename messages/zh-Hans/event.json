@@ -181,6 +181,7 @@
     "chooseTicket": "请至少选择一张门票。",
     "ticketRange": "请选择 1 到 10 张门票。",
     "nonRefundable": "请勾选“{text}”以继续。",
+    "terms": "Agree to the Terms & Conditions to continue.",
     "codeFormat": "请输入由 3 至 32 个字母、数字、- 或 _ 组成的折扣码。",
     "phoneRequired": "请输入您的电话号码。",
     "phoneInvalid": "请输入所选国家/地区的有效电话号码。",

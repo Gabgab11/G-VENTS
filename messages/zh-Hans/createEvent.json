@@ -220,7 +220,8 @@
     "country": "请从列表中选择国家/地区。",
     "venue": "请输入场地名称。",
     "groupSize": "团体票“{name}”须可供 2 至 20 人入场。",
-    "ticketDescription": "“{name}”的描述最多 {max} 个字符。"
+    "ticketDescription": "“{name}”的描述最多 {max} 个字符。",
+    "terms": "Agree to the Terms & Conditions to continue."
   },
   "save": {
     "failed": "无法保存活动。请重试。",

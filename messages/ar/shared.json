@@ -2,6 +2,9 @@
   "hostProfile": {
     "verified": "منظِّم موثَّق"
   },
+  "legal": {
+    "agreeTerms": "I agree to the <terms>Terms & Conditions</terms>"
+  },
   "errorPage": {
     "title": "حدث خطأ ما",
     "body": "تعذّر تحميل هذه الصفحة. يُرجى المحاولة مرة أخرى بعد قليل.",
