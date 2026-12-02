@@ -220,7 +220,8 @@
     "country": "Elija un país de la lista.",
     "venue": "Indique el nombre del lugar.",
     "groupSize": "La entrada de grupo \"{name}\" debe admitir de 2 a 20 personas.",
-    "ticketDescription": "La descripción de \"{name}\" puede tener hasta {max} caracteres."
+    "ticketDescription": "La descripción de \"{name}\" puede tener hasta {max} caracteres.",
+    "terms": "Agree to the Terms & Conditions to continue."
   },
   "save": {
     "failed": "No pudimos guardar el evento. Inténtelo de nuevo.",

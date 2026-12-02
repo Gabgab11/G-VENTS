@@ -66,5 +66,12 @@
     "online": "En línea",
     "verified": "Verificado",
     "verifiedHost": "Organizador verificado"
+  },
+  "idle": {
+    "title": "¿Sigue ahí?",
+    "description": "Para proteger su cuenta, cerramos la sesión tras {minutes, plural, one {# minuto} other {# minutos}} sin actividad.",
+    "countdown": "La sesión se cerrará en {seconds, plural, one {# segundo} other {# segundos}}.",
+    "stay": "Mantener la sesión",
+    "signOut": "Cerrar sesión ahora"
   }
 }

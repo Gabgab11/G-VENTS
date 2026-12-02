@@ -220,7 +220,8 @@
     "country": "Choose a country from the list.",
     "venue": "Enter the venue name.",
     "groupSize": "A group ticket \"{name}\" must admit 2 to 20 people.",
-    "ticketDescription": "The description for \"{name}\" can be up to {max} characters."
+    "ticketDescription": "The description for \"{name}\" can be up to {max} characters.",
+    "terms": "Agree to the Terms & Conditions to continue."
   },
   "save": {
     "failed": "We couldn't save the event. Please try again.",

@@ -6,11 +6,14 @@ const B = "0190a000-0000-7000-8000-00000000000b";
 const Q = "0190a000-0000-7000-8000-0000000000aa";
 const PHONE = "+2348031234567";
 
-/** A form with the required phone (4b) unless the entries give their own. */
+/** A form with the required phone (4b) and the Terms tick (Change 8) unless the entries give their own. */
 function form(entries: [string, string][]): FormData {
+  const has = (key: string) => entries.some(([k]) => k === key);
+  const base: [string, string][] = [];
+  if (!has("buyer_phone")) base.push(["buyer_phone_country", "NG"], ["buyer_phone", "0803 123 4567"]);
+  if (!has("terms_accepted")) base.push(["terms_accepted", "on"]);
   const fd = new FormData();
-  const all: [string, string][] = entries.some(([k]) => k === "buyer_phone") ? entries : [["buyer_phone_country", "NG"], ["buyer_phone", "0803 123 4567"], ...entries];
-  for (const [k, v] of all) fd.append(k, v);
+  for (const [k, v] of [...base, ...entries]) fd.append(k, v);
   return fd;
 }
 
@@ -23,6 +26,7 @@ describe("placeOrderBody", () => {
       ])),
     ).toEqual({
       lines: [{ ticketTypeId: A, quantity: 2 }, { ticketTypeId: B, quantity: 1 }],
+      termsAccepted: true,
       recipients: [{ name: "Tolu Ade", email: "tolu@example.com" }, { name: "Bisi" }],
       buyerPhone: PHONE,
       buyerGender: "female",
@@ -33,13 +37,17 @@ describe("placeOrderBody", () => {
 
   it("skips zero quantities and leaves out empty extras; recipients only when sending to others", () => {
     expect(placeOrderBody(form([[`qty_${A}`, "1"], [`qty_${B}`, "0"], ["buyer_gender", "other"], ["tickets_for", "me"], ["recipient_name_2", "Tolu"]])))
-      .toEqual({ lines: [{ ticketTypeId: A, quantity: 1 }], buyerPhone: PHONE });
+      .toEqual({ lines: [{ ticketTypeId: A, quantity: 1 }], termsAccepted: true, buyerPhone: PHONE });
   });
 
   it("needs 1 to 10 purchases", () => {
     expect(placeOrderBody(form([[`qty_${A}`, "0"]]))).toEqual({ error: "chooseTicket" });
     expect(placeOrderBody(form([[`qty_${A}`, "6"], [`qty_${B}`, "5"]]))).toEqual({ error: "ticketRange" });
     expect(placeOrderBody(form([["qty_not-a-uuid", "3"]]))).toEqual({ error: "chooseTicket" });
+  });
+
+  it("Change 8: needs the Terms agreed", () => {
+    expect(placeOrderBody(form([[`qty_${A}`, "1"], ["terms_accepted", ""]]))).toEqual({ error: "terms" });
   });
 
   it("needs a phone it can turn into E.164", () => {
@@ -57,7 +65,7 @@ describe("placeOrderBody", () => {
 describe("paidOrderBody (M5)", () => {
   it("needs the non-refundable tick, then sends it with the lines", () => {
     expect(paidOrderBody(form([[`qty_${A}`, "2"]]))).toEqual({ error: "nonRefundable" });
-    expect(paidOrderBody(form([[`qty_${A}`, "2"], ["non_refundable", "on"]]))).toEqual({ lines: [{ ticketTypeId: A, quantity: 2 }], buyerPhone: PHONE, nonRefundableAccepted: true });
+    expect(paidOrderBody(form([[`qty_${A}`, "2"], ["non_refundable", "on"]]))).toEqual({ lines: [{ ticketTypeId: A, quantity: 2 }], termsAccepted: true, buyerPhone: PHONE, nonRefundableAccepted: true });
   });
   it("joins the waiting list only when asked", () => {
     expect(paidOrderBody(form([[`qty_${A}`, "1"], ["non_refundable", "on"], ["join_waitlist", "true"]]))).toMatchObject({ joinWaitlist: true });
@@ -80,6 +88,7 @@ describe("paidOrderBody with a discount code (D91)", () => {
   it("sends the applied code, upper-cased", () => {
     expect(paidOrderBody(form([[`qty_${A}`, "1"], ["non_refundable", "on"], ["code", " early10 "]]))).toEqual({
       lines: [{ ticketTypeId: A, quantity: 1 }],
+      termsAccepted: true,
       buyerPhone: PHONE,
       nonRefundableAccepted: true,
       code: "EARLY10",
@@ -91,6 +100,7 @@ describe("paidOrderBody with a discount code (D91)", () => {
     expect(paidOrderBody(form([[`qty_${A}`, "1"], ["non_refundable", "on"], ["code", "no spaces!"]]))).not.toHaveProperty("code");
     expect(paidOrderBody(form([[`qty_${A}`, "1"], ["non_refundable", "on"], ["join_waitlist", "true"], ["code", "EARLY10"]]))).toEqual({
       lines: [{ ticketTypeId: A, quantity: 1 }],
+      termsAccepted: true,
       buyerPhone: PHONE,
       nonRefundableAccepted: true,
       joinWaitlist: true,

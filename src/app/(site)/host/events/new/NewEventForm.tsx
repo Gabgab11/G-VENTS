@@ -10,7 +10,7 @@ import { THEMES, themeBackground } from "@/lib/themes";
 import { currencySymbol } from "@/lib/money";
 import { GROUP_MAX, GROUP_MIN, TICKET_DESCRIPTION_MAX } from "@/lib/group-tickets";
 import { FEE_CHOICES, feeChoiceKey, sellReasonKey, type FeeChoice } from "@/lib/payment-text";
-import { Badge, Banner, Button, Card, CardHeader, Field, Input, Link, PageHeader, Select, Textarea } from "@/design";
+import { Badge, Banner, Button, Card, CardHeader, Checkbox, Field, Input, Link, PageHeader, Select, Textarea } from "@/design";
 import { Switch } from "@/design/client";
 import LocationFields from "./LocationFields";
 import DateTimeWheel from "./DateTimeWheel";
@@ -462,6 +462,9 @@ export default function NewEventForm({
             <Field label={t("form.options.refundPolicy")} hint={isFree ? undefined : t("form.options.paidRefundNote")}>
               <Textarea name="refund_policy" rows={3} maxLength={2000} placeholder={t("form.options.refundPolicyPlaceholder")} />
             </Field>
+
+            <Checkbox name="terms_accepted" required className={styles.terms}
+              label={root.rich("shared.legal.agreeTerms", { terms: (c) => <Link href="/terms" target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>{c}</Link> })} />
           </Card>
         </section>
 

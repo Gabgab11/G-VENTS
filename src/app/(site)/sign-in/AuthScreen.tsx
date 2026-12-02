@@ -1,6 +1,7 @@
 "use client";
 
 import { markLeavingSignIn } from "@/lib/auth-floor";
+import { IDLE_LIMIT_MS } from "@/lib/idle-sign-out";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
@@ -34,12 +35,15 @@ export default function AuthScreen({ mode, art }: { mode: AuthMode; art: ReactNo
   const captcha = useRef<TurnstileHandle>(null);
   // Visitors who tapped a "Create event" button see a sign-up welcome.
   const [fromCreate, setFromCreate] = useState(false);
+  // Sent here by the idle sign-out (src/components/IdleSignOut.tsx): say why.
+  const [signedOutIdle, setSignedOutIdle] = useState(false);
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     setFromCreate(["/events/new", "/host/events/new"].includes(params.get("next") ?? ""));
     const n = params.get("next");
     setNext(n ? `?next=${encodeURIComponent(safeNextPath(n, "/my-tickets"))}` : "");
     if (params.get("error") === "google") setError(t("googleDidntFinish"));
+    setSignedOutIdle(params.get("reason") === "idle");
   }, [t]);
 
   function nextPath() {
@@ -120,6 +124,7 @@ export default function AuthScreen({ mode, art }: { mode: AuthMode; art: ReactNo
                     ? t("signup.subCreate")
                     : t("signup.sub")}
               </p>
+              {signedOutIdle && <p className="muted" role="status">{t("signedOutIdle", { minutes: IDLE_LIMIT_MS / 60_000 })}</p>}
 
               <button type="button" className="si-google" onClick={continueWithGoogle} disabled={busy}>
                 <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">

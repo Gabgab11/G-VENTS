@@ -181,6 +181,7 @@
     "chooseTicket": "Choisissez au moins un billet.",
     "ticketRange": "Choisissez entre 1 et 10 billets.",
     "nonRefundable": "Cochez « {text} » pour continuer.",
+    "terms": "Agree to the Terms & Conditions to continue.",
     "codeFormat": "Saisissez un code de 3 à 32 lettres, chiffres, - ou _.",
     "phoneRequired": "Saisissez votre numéro de téléphone.",
     "phoneInvalid": "Saisissez un numéro de téléphone valide pour le pays choisi.",

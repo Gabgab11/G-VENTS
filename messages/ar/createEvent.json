@@ -220,7 +220,8 @@
     "country": "اختر بلدًا من القائمة.",
     "venue": "أدخل اسم المكان.",
     "groupSize": "يجب أن تُدخل التذكرة الجماعية \"{name}\" من 2 إلى 20 شخصًا.",
-    "ticketDescription": "يمكن أن يصل وصف \"{name}\" إلى {max} حرفًا."
+    "ticketDescription": "يمكن أن يصل وصف \"{name}\" إلى {max} حرفًا.",
+    "terms": "Agree to the Terms & Conditions to continue."
   },
   "save": {
     "failed": "تعذّر حفظ الفعالية. يُرجى المحاولة مرة أخرى.",

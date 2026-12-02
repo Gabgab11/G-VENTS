@@ -14,7 +14,8 @@ import { useFormValid } from "./use-form-valid";
 import { useCheckout } from "./tickets/use-checkout";
 import { useQuote } from "./tickets/use-quote";
 import DiscountCode, { isolate } from "./tickets/DiscountCode";
-import { Badge, Banner, Button, Card, CardHeader, Checkbox, Select, cx } from "@/design";
+import { Badge, Banner, Button, Card, CardHeader, Checkbox, Link, Select, cx } from "@/design";
+import { localizedPath } from "@/i18n/routing";
 import b from "./tickets/Booking.module.css";
 
 type Props = {
@@ -148,6 +149,8 @@ export default function PaidOrderForm({ eventId, ticketTypes, questions, perBuye
           {refundPolicy && <p><b>{t("refundPolicy")}</b> {refundPolicy}</p>}
           <p className={b.muted}>{root(ORGANIZER_KEY)}</p>
           <Checkbox name="non_refundable" required label={root(NON_REFUNDABLE_KEY)} className={b.check} />
+          <Checkbox name="terms_accepted" required className={b.check}
+            label={root.rich("shared.legal.agreeTerms", { terms: (c) => <Link href={localizedPath("/terms", format.lang)} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()}>{c}</Link> })} />
         </div>
 
         {state?.error && <p className={b.error} role="alert">{state.error}</p>}

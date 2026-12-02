@@ -66,5 +66,12 @@
     "online": "En ligne",
     "verified": "Vérifié",
     "verifiedHost": "Organisateur vérifié"
+  },
+  "idle": {
+    "title": "Êtes-vous toujours là ?",
+    "description": "Pour protéger votre compte, nous vous déconnectons après {minutes, plural, one {# minute} other {# minutes}} d'inactivité.",
+    "countdown": "Déconnexion dans {seconds, plural, one {# seconde} other {# secondes}}.",
+    "stay": "Rester connecté",
+    "signOut": "Se déconnecter maintenant"
   }
 }

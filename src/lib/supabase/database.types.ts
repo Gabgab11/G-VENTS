@@ -31,6 +31,20 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"consents": {
+                  Row: {
+                    "accepted_at": string,"created_at": string,"id": string,"kind": string,"subject_id": string,"subject_type": string,"user_id": string | null,"version": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "accepted_at": string,"created_at"?: string,"id"?: string,"kind": string,"subject_id": string,"subject_type": string,"user_id"?: string | null,"version": string
+                  }
+                  Update: {
+                    "accepted_at"?: string,"created_at"?: string,"id"?: string,"kind"?: string,"subject_id"?: string,"subject_type"?: string,"user_id"?: string | null,"version"?: string
+                  }
+                  Relationships: [
+                    
+                  ]
                 },"discount_codes": {
                   Row: {
                     "code": string,"created_at": string,"created_by": string | null,"ends_at": string | null,"event_id": string,"id": string,"kind": string,"max_uses": number | null,"paused": boolean,"starts_at": string | null,"ticket_type_ids": (string)[],"updated_at": string,"uses": number,"value": number

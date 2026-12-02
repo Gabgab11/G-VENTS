@@ -66,5 +66,12 @@
     "online": "Online",
     "verified": "Verifiziert",
     "verifiedHost": "Verifizierter Veranstalter"
+  },
+  "idle": {
+    "title": "Sind Sie noch da?",
+    "description": "Zum Schutz Ihres Kontos melden wir Sie nach {minutes, plural, one {# Minute} other {# Minuten}} ohne Aktivität ab.",
+    "countdown": "Abmeldung in {seconds, plural, one {# Sekunde} other {# Sekunden}}.",
+    "stay": "Angemeldet bleiben",
+    "signOut": "Jetzt abmelden"
   }
 }
