@@ -7,6 +7,8 @@
 //
 // No React and no DOM here, so the rules can be tested; src/components/IdleSignOut.tsx wires them up.
 
+import { signInPath } from "./redirect";
+
 /** How long without activity before signing out. */
 export const IDLE_LIMIT_MS = 5 * 60_000;
 /** How long before that the "Still there?" warning appears. */
@@ -159,8 +161,5 @@ export function noteActivity(store: ActivityStore = browserActivityStore(), now:
 
 /** Where an idle sign-out lands: the sign-in page, which says why and returns to this page after. */
 export function idleSignInPath(pathname: string, search: string): string {
-  const next = `${pathname}${search}`;
-  const params = new URLSearchParams({ reason: "idle" });
-  if (next !== "/" && !next.startsWith("/sign-in") && !next.startsWith("/sign-up")) params.set("next", next);
-  return `/sign-in?${params.toString()}`;
+  return signInPath(`${pathname}${search}`, { reason: "idle" });
 }

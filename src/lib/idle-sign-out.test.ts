@@ -186,5 +186,6 @@ describe("idle sign-out rules", () => {
     expect(idleSignInPath("/host/events/abc", "?tab=orders")).toBe("/sign-in?reason=idle&next=%2Fhost%2Fevents%2Fabc%3Ftab%3Dorders");
     expect(idleSignInPath("/", "")).toBe("/sign-in?reason=idle");
     expect(idleSignInPath("/sign-in", "?next=/x")).toBe("/sign-in?reason=idle");
+    expect(idleSignInPath("/admin/orders", "")).toBe("/admin/sign-in?reason=idle&next=%2Fadmin%2Forders");
   });
 });

@@ -4,6 +4,7 @@ import { notFound, redirect } from "next/navigation";
 import { api } from "@/lib/api/server";
 import { ApiError } from "@/lib/api/problem";
 import { formatMinor } from "@/lib/money";
+import { signInPath } from "@/lib/redirect";
 
 export { formatMinor };
 
@@ -23,7 +24,7 @@ export async function adminCall<T>(work: () => Promise<T>, returnTo: string): Pr
         notFound();
       }
       if (error.code === "auth.mfa_required") redirect(`/host/settings/security?next=${encodeURIComponent(returnTo)}`);
-      if (error.status === 401) redirect(`/sign-in?next=${encodeURIComponent(returnTo)}`);
+      if (error.status === 401) redirect(signInPath(returnTo));
     }
     throw error;
   }
