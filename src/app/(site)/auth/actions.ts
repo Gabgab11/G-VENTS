@@ -7,6 +7,7 @@ import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { env } from "@/lib/env";
 import { safeNextPath } from "@/lib/redirect";
 import { syncLanguageAfterSignIn } from "@/i18n/sync";
+import { isStaffEmailDomain } from "@/lib/staff-email";
 import {
   isAuthMode,
   isSixDigitCode,
@@ -41,10 +42,16 @@ export async function signOut(): Promise<void> {
  * (unconfirmed until the code is entered). Both Supabase templates, "Magic link" and "Confirm
  * signup", must carry {{ .Token }}, or new accounts get a link instead of a code.
  */
-export async function sendEmailCode(input: { email: unknown; mode: unknown; captchaToken?: unknown }): Promise<SendCodeResult> {
+export async function sendEmailCode(input: { email: unknown; mode: unknown; captchaToken?: unknown; admin?: unknown }): Promise<SendCodeResult> {
   const email = normalizeEmail(input.email);
   const t = await getTranslations();
   if (!email) return { ok: false, reason: "invalid", message: t(sendFailureReasonKey("invalid")) };
+  // The admin sign-in sends codes to staff addresses only (English, like the admin pages, D69).
+  // A convenience: the API still refuses admin access, invitations and staff status to any other
+  // address, however someone signs in.
+  if (input.admin === true && !isStaffEmailDomain(email)) {
+    return { ok: false, reason: "invalid", message: "Use your @hivaprod.com staff address to sign in to the admin dashboard." };
+  }
   const mode: AuthMode = isAuthMode(input.mode) ? input.mode : "signin";
   const captchaToken = typeof input.captchaToken === "string" && input.captchaToken.length <= 4096 ? input.captchaToken : undefined;
 
