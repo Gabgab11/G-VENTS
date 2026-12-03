@@ -82,7 +82,7 @@ export default function AuthScreen({ mode, art, adminIntro }: { mode: AuthMode; 
     setNoAccount(false);
     if (siteKey && !captchaToken) return setError(t("captchaWait"));
     setBusy(true);
-    const result = await sendEmailCode({ email, mode: admin ? "signup" : mode, captchaToken: siteKey ? captchaToken : null }).catch(
+    const result = await sendEmailCode({ email, mode: admin ? "signup" : mode, admin, captchaToken: siteKey ? captchaToken : null }).catch(
       () => ({ ok: false, reason: "failed", message: tr("shared.emailCode.sendFailed") }) as const,
     );
     setBusy(false);
