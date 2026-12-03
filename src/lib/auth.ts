@@ -8,6 +8,7 @@ import { ApiError } from "@/lib/api/problem";
 import type { components } from "@/lib/api/schema";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
 import { isUuid } from "@/lib/forms";
+import { signInPath } from "@/lib/redirect";
 
 export type EventRole = "owner" | "admin" | "editor" | "checkin" | "finance" | "viewer";
 export type EventDashboard = components["schemas"]["EventDashboardDto"];
@@ -16,7 +17,7 @@ export type EventDashboard = components["schemas"]["EventDashboardDto"];
 export async function requireUser(returnTo: string): Promise<{ user: User }> {
   const supabase = await createSupabaseServerClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (!user) redirect(`/sign-in?next=${encodeURIComponent(returnTo)}`);
+  if (!user) redirect(signInPath(returnTo));
   return { user };
 }
 
