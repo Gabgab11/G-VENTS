@@ -24,7 +24,7 @@ export default async function AdminSignInPage({ searchParams }: { searchParams: 
     <div lang="en" style={{ display: "contents" }}>
       <p className="si-eyebrow">G-ventZ admin</p>
       <h1 className="si-title">Staff sign-in</h1>
-      <p className="si-sub">For G-ventZ staff only. We&apos;ll email you a 6-digit code, then you confirm with your two-step sign-in.</p>
+      <p className="si-sub">For G-ventZ staff only. Use your @hivaprod.com address: we&apos;ll email you a 6-digit code, then you confirm with your two-step sign-in.</p>
     </div>
   );
   return <AuthScreen mode="signin" adminIntro={intro} art={<SignInArt />} />;

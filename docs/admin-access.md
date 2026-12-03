@@ -66,10 +66,27 @@ Every change is audited by the API.
 
 The two hivaprod staff addresses were added this way, in `20261203000100_platform_staff_hivaprod.sql` (note `hivaprod`). After they sign in and set up two-step sign-in, they invite everyone else from `/admin/settings`.
 
-## Not built: a whole-domain rule
+## Staff are @hivaprod.com only (since 2026-12-03)
 
-Access is still per email address. There is no rule that lets in every `@hivaprod.com` address. Each person is either:
-- added by migration (the first hivaprod staff), or
-- invited from `/admin/settings`.
+Only `@hivaprod.com` addresses can be G-ventZ staff. The match is exact: subdomains and look-alikes such as `xhivaprod.com` don't count.
 
-This keeps every admin on a named list that can be audited.
+The API enforces this; the list is `STAFF_EMAIL_DOMAINS` in gventz-api. The website keeps a copy in `src/lib/staff-email.ts` so the admin sign-in can refuse early. Keep the two lists the same.
+
+| Where | Rule |
+|---|---|
+| Admin sign-in (`/admin/sign-in`) | Sends a code to `@hivaprod.com` addresses only |
+| Staff check (API) | An address outside the domain is never staff, even if it's on `platform_staff`. The dashboard answers "Not found". |
+| Invitations (API) | Only to `@hivaprod.com` addresses (`staff.email_domain_not_allowed`). An older invitation to another address can't be accepted. |
+
+Staff are still added one address at a time, by invitation or migration. Having an `@hivaprod.com` address alone gives no admin access.
+
+## Staff accounts are for the admin dashboard only
+
+A signed-in `@hivaprod.com` account can't do any of the following. The API answers 403 `staff.admin_only` to each:
+- create an event (`POST /v1/events`);
+- get free tickets (`POST /v1/events/{id}/orders`);
+- buy tickets (`POST /v1/events/{id}/paid-orders`) or pay for an order (`POST /v1/me/orders/{id}/pay`);
+- apply to sell paid tickets (`POST /v1/me/host-application` and its document upload);
+- join an event team (`POST /v1/team-invites/{token}/accept`).
+
+This applies even before the address is on the staff list. To host or buy tickets, staff use a personal account.
