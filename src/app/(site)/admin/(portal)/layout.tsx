@@ -26,7 +26,7 @@ export default async function AdminLayout({ children }: { children: ReactNode })
   }
   return (
     <main className="wrap page ad ad-viz">
-      <SiteHeader back="/host" />
+      <SiteHeader back="/admin" staff />
       {/* The admin pages are written in English (D69); the header follows the visitor's language. */}
       <div lang="en" dir="ltr" style={{ display: "contents" }}>
       <div className="ad-head">
