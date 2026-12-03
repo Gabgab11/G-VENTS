@@ -20,7 +20,14 @@ import ColorModeToggle from "@/components/ColorModeToggle";
 // silently creating an account; sign up creates it. Google does both. Every Supabase call runs in a
 // server action (src/app/auth/actions.ts): the browser never talks to Supabase. The picture (`art`,
 // SignInArt) is rendered on the server by the page, so its text is translated there.
-export default function AuthScreen({ mode, art }: { mode: AuthMode; art: ReactNode }) {
+//
+// `adminIntro` makes it the admin dashboard's own sign-in (/admin/sign-in): email code only (no Google, no
+// sign-up link), English like the rest of the admin pages (D69), and it always returns to the
+// admin area. It may create the account on first sign-in, so a newly added staff address can get
+// in; that's no more than the public sign-up allows. Being let into the dashboard is still decided
+// by the API (staff list and two-step sign-in), not by this page.
+export default function AuthScreen({ mode, art, adminIntro }: { mode: AuthMode; art: ReactNode; adminIntro?: ReactNode }) {
+  const admin = adminIntro !== undefined;
   const t = useTranslations("auth.screen");
   const tr = useTranslations();
   const [email, setEmail] = useState("");
@@ -47,9 +54,12 @@ export default function AuthScreen({ mode, art }: { mode: AuthMode; art: ReactNo
   }, [t]);
 
   function nextPath() {
+    const fallback = admin ? "/admin" : "/my-tickets";
     // No (or an unsafe) `next`: a guest's tickets, not the host dashboard (D82).
-    if (typeof window === "undefined") return "/my-tickets";
-    return safeNextPath(new URLSearchParams(window.location.search).get("next"), "/my-tickets");
+    if (typeof window === "undefined") return fallback;
+    const next = safeNextPath(new URLSearchParams(window.location.search).get("next"), fallback);
+    // The admin sign-in only ever leads into the admin area.
+    return admin && next !== "/admin" && !next.startsWith("/admin/") && !next.startsWith("/admin?") ? fallback : next;
   }
 
   // Google returns to /auth/callback, which sets the session and continues to `next`.
@@ -72,7 +82,7 @@ export default function AuthScreen({ mode, art }: { mode: AuthMode; art: ReactNo
     setNoAccount(false);
     if (siteKey && !captchaToken) return setError(t("captchaWait"));
     setBusy(true);
-    const result = await sendEmailCode({ email, mode, captchaToken: siteKey ? captchaToken : null }).catch(
+    const result = await sendEmailCode({ email, mode: admin ? "signup" : mode, captchaToken: siteKey ? captchaToken : null }).catch(
       () => ({ ok: false, reason: "failed", message: tr("shared.emailCode.sendFailed") }) as const,
     );
     setBusy(false);
@@ -113,6 +123,8 @@ export default function AuthScreen({ mode, art }: { mode: AuthMode; art: ReactNo
         <div className="si-body">
           {!sent ? (
             <>
+              {admin ? adminIntro : (
+              <>
               <p className="si-eyebrow">{mode === "signin" ? t("signin.eyebrow") : fromCreate ? t("signup.eyebrowCreate") : t("signup.eyebrow")}</p>
               <h1 className="si-title">
                 {mode === "signin" ? (fromCreate ? t("signin.titleCreate") : t("signin.title")) : fromCreate ? t("signup.titleCreate") : t("signup.title")}
@@ -124,8 +136,11 @@ export default function AuthScreen({ mode, art }: { mode: AuthMode; art: ReactNo
                     ? t("signup.subCreate")
                     : t("signup.sub")}
               </p>
+              </>
+              )}
               {signedOutIdle && <p className="muted" role="status">{t("signedOutIdle", { minutes: IDLE_LIMIT_MS / 60_000 })}</p>}
 
+              {!admin && (<>
               <button type="button" className="si-google" onClick={continueWithGoogle} disabled={busy}>
                 <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true">
               <path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z" />
@@ -136,6 +151,7 @@ export default function AuthScreen({ mode, art }: { mode: AuthMode; art: ReactNo
                 {t("google")}
               </button>
               <div className="si-divider" role="separator"><span>{t("divider")}</span></div>
+              </>)}
               <form onSubmit={sendCode} className="si-form">
                 <label className="si-label" htmlFor="sign-in-email">{t("emailLabel")}</label>
                 <input id="sign-in-email" className="si-input" type="email" required autoFocus autoComplete="email" value={email}
@@ -169,7 +185,7 @@ export default function AuthScreen({ mode, art }: { mode: AuthMode; art: ReactNo
           )}
           {error && <p className="error si-error" role="alert">{error}</p>}
 
-          {!sent && (
+          {!sent && !admin && (
             <p className="si-switch">
               {mode === "signin" ? (
                 <>{t.rich("switchToSignUp", { link: (c) => <Link href={`/sign-up${next}`} className="gold">{c}</Link> })}</>
