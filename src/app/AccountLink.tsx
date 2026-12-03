@@ -8,12 +8,20 @@ import { ChevronDown, LayoutDashboard, LogOut, ShieldCheck, Ticket, UserRound } 
 import { Avatar } from "@/design";
 import { firstName, roleOf, useSession, type BrowserSession } from "@/lib/use-session";
 import { useSignOut } from "@/lib/use-sign-out";
+import { accountItems } from "@/components/header-nav";
 import styles from "./AccountLink.module.css";
 
 // The account corner of the header (FR-34, D92). Pages like the home page are cached and shared by
 // every visitor, so who is signed in is decided in the browser: the session cookie is httpOnly, so
 // the answer (signed in, name, avatar, staff, host) comes from /api/session, one request per page.
 // The admin pages themselves are still guarded by the API (staff, two-step sign-in).
+
+const MENU_LINKS = {
+  myTickets: { href: "/my-tickets", Icon: Ticket },
+  account: { href: "/account", Icon: UserRound },
+  dashboard: { href: "/host", Icon: LayoutDashboard },
+  admin: { href: "/admin", Icon: ShieldCheck },
+} as const;
 
 type Classes = { pill?: string; avatar?: string; name?: string; role?: string; chevron?: string; signIn?: string };
 
@@ -95,10 +103,10 @@ function AccountMenu({ session, classes }: { session: BrowserSession; classes: C
       </button>
       <div id={panelId} className={styles.panel} hidden={!open}>
         <p className={styles.label}>{name}</p>
-        <Link href="/my-tickets" className={styles.item} onClick={close}><Ticket aria-hidden />{t("myTickets")}</Link>
-        <Link href="/account" className={styles.item} onClick={close}><UserRound aria-hidden />{t("account")}</Link>
-        {session.isHost ? <Link href="/host" className={styles.item} onClick={close}><LayoutDashboard aria-hidden />{t("dashboard")}</Link> : null}
-        {session.isStaff ? <Link href="/admin" className={styles.item} onClick={close}><ShieldCheck aria-hidden />{t("admin")}</Link> : null}
+        {accountItems(session).map((item) => {
+          const { href, Icon } = MENU_LINKS[item];
+          return <Link key={item} href={href} className={styles.item} onClick={close}><Icon aria-hidden />{t(item)}</Link>;
+        })}
         <hr className={styles.separator} />
         <button type="button" className={styles.item} onClick={signOutForm.signOut} disabled={signOutForm.pending}><LogOut aria-hidden />{t("signOut")}</button>
       </div>
@@ -106,7 +114,7 @@ function AccountMenu({ session, classes }: { session: BrowserSession; classes: C
   );
 }
 
-/** Phones: the account choices inside the header's menu sheet (My tickets is already in its main links). */
+/** Phones: the account choices inside the header's menu sheet (My tickets is already in its main links, for everyone but staff, who have none). */
 export function AccountSheetSection({ classes = {}, linkClassName, onNavigate }: { classes?: Classes & { head?: string; list?: string }; linkClassName?: string; onNavigate?: () => void }) {
   const t = useTranslations("common.account");
   const session = useSession();
@@ -124,9 +132,9 @@ export function AccountSheetSection({ classes = {}, linkClassName, onNavigate }:
         </span>
       </div>
       <nav className={classes.list} aria-label={t("account")}>
-        <Link href="/account" className={linkClassName} onClick={onNavigate}>{t("account")}</Link>
-        {session.isHost ? <Link href="/host" className={linkClassName} onClick={onNavigate}>{t("dashboard")}</Link> : null}
-        {session.isStaff ? <Link href="/admin" className={linkClassName} onClick={onNavigate}>{t("admin")}</Link> : null}
+        {accountItems(session).filter((item) => item !== "myTickets").map((item) => (
+          <Link key={item} href={MENU_LINKS[item].href} className={linkClassName} onClick={onNavigate}>{t(item)}</Link>
+        ))}
         <button type="button" className={linkClassName} onClick={signOutForm.signOut} disabled={signOutForm.pending}>{t("signOut")}</button>
       </nav>
     </div>
