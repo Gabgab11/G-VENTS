@@ -9,7 +9,7 @@ import { safeNextPath } from "@/lib/redirect";
 import { syncLanguageAfterSignIn } from "@/i18n/sync";
 import { isStaffEmailDomain } from "@/lib/staff-email";
 import { PASSWORD_MAX_BYTES, PASSWORD_MIN, type SetPasswordResult } from "@/lib/password";
-import { api } from "@/lib/api/server";
+import { api, data } from "@/lib/api/server";
 import { ApiError } from "@/lib/api/problem";
 import {
   isAuthMode,
@@ -58,6 +58,18 @@ export async function sendEmailCode(input: { email: unknown; mode: unknown; capt
   const mode: AuthMode = isAuthMode(input.mode) ? input.mode : "signin";
   const captchaToken = typeof input.captchaToken === "string" && input.captchaToken.length <= 4096 ? input.captchaToken : undefined;
 
+  // Change 9: an account that has a password must give it before it gets a code, or the password
+  // step would be no more than a screen anyone could skip by calling this action directly. The
+  // password flow checks the password and then calls deliverCode below, which has no such guard.
+  if (mode === "signin" && input.admin !== true && (await passwordRequired({ email })).required) {
+    return { ok: false, reason: "invalid", message: t("auth.password.required") };
+  }
+  return deliverCode(email, mode, captchaToken);
+}
+
+/** Sends the 6-digit code. Only reached once anything the account needs first has been given. */
+async function deliverCode(email: string, mode: AuthMode, captchaToken?: string): Promise<SendCodeResult> {
+  const t = await getTranslations();
   const supabase = await createSupabaseServerClient();
   const { error } = await supabase.auth.signInWithOtp({
     email,
@@ -132,4 +144,55 @@ export async function setPassword(input: { password: unknown; confirm: unknown }
   }
   revalidatePath("/", "layout");
   return { ok: true };
+}
+
+/**
+ * Change 9: does this address sign in with a password? Asked by the sign-in screen after the email
+ * is typed, so it can show the password box only for accounts that have one. Accounts made before
+ * passwords existed, Google accounts and unknown addresses all answer false and go to the code.
+ * gventz-api rate limits it and never says whether the account exists.
+ */
+export async function passwordRequired(input: { email: unknown }): Promise<{ required: boolean }> {
+  const email = normalizeEmail(input.email);
+  if (!email) return { required: false };
+  try {
+    const { required } = await (await api({ anonymous: true })).POST("/v1/auth/password-required", { body: { email } }).then(data);
+    return { required };
+  } catch (error) {
+    // Never block sign-in because this lookup failed: fall back to the code on its own.
+    if (!(error instanceof ApiError)) console.error("[auth] password required", error);
+    return { required: false };
+  }
+}
+
+/**
+ * Change 9: checks the password, then emails the code. Both are needed to sign in, so the password
+ * is only a gate here -- the session is created later by verifyEmailCode.
+ *
+ * The check goes straight to Supabase's token endpoint rather than through the session client, so a
+ * correct password does NOT write a session cookie on its own: without the code, nobody is signed in.
+ */
+export async function verifyPasswordAndSendCode(input: { email: unknown; password: unknown; mode?: unknown }): Promise<SendCodeResult> {
+  const email = normalizeEmail(input.email);
+  const password = typeof input.password === "string" ? input.password : "";
+  const t = await getTranslations();
+  if (!email || !password) return { ok: false, reason: "invalid", message: t("auth.password.required") };
+
+  let res: Response;
+  try {
+    res = await fetch(`${env.supabaseUrl}/auth/v1/token?grant_type=password`, {
+      method: "POST",
+      headers: { apikey: env.supabaseAnonKey, "content-type": "application/json" },
+      body: JSON.stringify({ email, password }),
+      signal: AbortSignal.timeout(10_000),
+    });
+  } catch {
+    return { ok: false, reason: "failed", message: t(sendFailureReasonKey("failed")) };
+  }
+  if (res.status === 400 || res.status === 401) return { ok: false, reason: "invalid", message: t("auth.password.wrong") };
+  if (res.status === 429) return { ok: false, reason: "rate_limited", message: t(sendFailureReasonKey("rate_limited")) };
+  if (!res.ok) return { ok: false, reason: "failed", message: t(sendFailureReasonKey("failed")) };
+
+  // The password was right; now the code, which is what actually signs them in.
+  return deliverCode(email, isAuthMode(input.mode) ? input.mode : "signin");
 }

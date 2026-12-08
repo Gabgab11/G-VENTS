@@ -52,6 +52,26 @@ export interface paths {
         patch: operations["MeController_updateMe_v1"];
         trace?: never;
     };
+    "/v1/auth/password-required": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Does this address sign in with a password?
+         * @description For the sign-in screen (Change 9). True only when an account with that address has set a password. An unknown address, an account made before passwords existed, and a Google account all answer false, so this never reveals whether an account exists.
+         */
+        post: operations["AuthController_passwordRequired_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/events": {
         parameters: {
             query?: never;
@@ -2521,6 +2541,14 @@ export interface components {
              * @example delete my account
              */
             confirmation: string;
+        };
+        PasswordRequiredDto: {
+            /** @example ada@example.com */
+            email: string;
+        };
+        PasswordRequiredResponse: {
+            /** @description The address signs in with a password. False for unknown addresses too, so this never reveals whether an account exists. */
+            required: boolean;
         };
         PlaceInputDto: {
             /** @example ChIJ5yQ8wTH1OxARr3hxS7yEvr0 */
@@ -5622,6 +5650,36 @@ export interface operations {
             };
             /** @description auth.required, auth.invalid_token, auth.token_expired or auth.anonymous_not_allowed */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthController_passwordRequired_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordRequiredDto"];
+            };
+        };
+        responses: {
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PasswordRequiredResponse"];
+                };
+            };
+            /** @description rate_limit.exceeded */
+            429: {
                 headers: {
                     [name: string]: unknown;
                 };
