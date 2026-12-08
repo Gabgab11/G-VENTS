@@ -16,6 +16,13 @@
 
 set local lock_timeout = '5s';
 
+-- A first attempt at this (version 20261208000100, since withdrawn) added public.has_password(uuid),
+-- which read auth.users.encrypted_password. That is no signal: Supabase fills it with a bcrypt hash
+-- for accounts created by email code too, so it answered true for everyone. A database that applied
+-- that version has the function and has 20261208000100 recorded, which is why this is a NEW version
+-- rather than a rewrite of that one -- a rewrite would be skipped there and the column never added.
+drop function if exists public.has_password(uuid);
+
 alter table public.profiles
   add column if not exists password_set_at timestamptz;
 
