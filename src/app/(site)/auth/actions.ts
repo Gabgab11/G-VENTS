@@ -8,6 +8,7 @@ import { env } from "@/lib/env";
 import { safeNextPath } from "@/lib/redirect";
 import { syncLanguageAfterSignIn } from "@/i18n/sync";
 import { isStaffEmailDomain } from "@/lib/staff-email";
+import { PASSWORD_MAX_BYTES, PASSWORD_MIN, type SetPasswordResult } from "@/lib/password";
 import {
   isAuthMode,
   isSixDigitCode,
@@ -96,4 +97,33 @@ export async function startGoogleSignIn(next: unknown): Promise<{ url: string } 
   });
   if (error || !data.url) return { error: (await getTranslations("auth.screen"))("googleUnavailable") };
   return { url: data.url };
+}
+
+/**
+ * Change 9: sets the password for the signed-in account. Accounts made before passwords existed
+ * sign in with an email code and are then sent here before they can do anything else
+ * (gventz-api refuses everything else with auth.password_setup_required until it is done).
+ *
+ * Supabase stays server-side like every other call here: the browser posts to this action, never to
+ * Supabase. Nothing is sent to gventz-api -- it reads the real state through public.has_password.
+ */
+export async function setPassword(input: { password: unknown; confirm: unknown }): Promise<SetPasswordResult> {
+  const t = await getTranslations("auth.setPassword");
+  const password = typeof input.password === "string" ? input.password : "";
+  const confirm = typeof input.confirm === "string" ? input.confirm : "";
+  if (password.length < PASSWORD_MIN) return { ok: false, message: t("tooShort", { min: PASSWORD_MIN }) };
+  // bcrypt only uses the first 72 bytes, so a longer one would silently be cut short.
+  if (new TextEncoder().encode(password).length > PASSWORD_MAX_BYTES) return { ok: false, message: t("tooLong") };
+  if (password !== confirm) return { ok: false, message: t("mismatch") };
+
+  const supabase = await createSupabaseServerClient();
+  const { data: { user } } = await supabase.auth.getUser();
+  if (!user) return { ok: false, message: t("signedOut") };
+  const { error } = await supabase.auth.updateUser({ password });
+  if (error) {
+    // Supabase refuses a password it considers too weak or the same as the current one.
+    return { ok: false, message: error.message || t("failed") };
+  }
+  revalidatePath("/", "layout");
+  return { ok: true };
 }

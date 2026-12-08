@@ -13,7 +13,7 @@ export interface paths {
         };
         /**
          * Who am I?
-         * @description The signed-in user: verified email, profile (with avatar, handle, verified badge and email preferences), whether they host, two-step sign-in level and staff status.
+         * @description The signed-in user: verified email, profile (with avatar, handle, verified badge and email preferences), whether they host, two-step sign-in level, staff status and whether a password is set (Change 9).
          */
         get: operations["MeController_getMe_v1"];
         put?: never;
@@ -2451,6 +2451,8 @@ export interface components {
              */
             mfa: "aal1" | "aal2";
             isStaff: boolean;
+            /** @description Change 9: the account has a password. False for accounts made before passwords existed: they sign in with an email code, every other route answers 403 auth.password_setup_required, and the website sends them to the set-password page. */
+            passwordSet: boolean;
         };
         UpdateEmailPreferencesDto: {
             announcements?: boolean;

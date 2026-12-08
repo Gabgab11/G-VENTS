@@ -839,6 +839,9 @@ isOneToOne: false
 "has_event_role":
 { Args: { "p_event": string,"p_roles": (string)[] }; Returns: boolean
                            },
+"has_password":
+{ Args: { "p_user": string }; Returns: boolean
+                           },
 "search_fold":
 { Args: { "value": string }; Returns: string
                            }
