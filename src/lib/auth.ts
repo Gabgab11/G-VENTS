@@ -13,11 +13,36 @@ import { signInPath } from "@/lib/redirect";
 export type EventRole = "owner" | "admin" | "editor" | "checkin" | "finance" | "viewer";
 export type EventDashboard = components["schemas"]["EventDashboardDto"];
 
+export const SET_PASSWORD_PATH = "/set-password";
+
+/**
+ * Change 9: whether this account has a password. Accounts made before passwords existed have none,
+ * so they are sent to the set-password page before they can do anything else. Loaded once per
+ * request however many components ask.
+ *
+ * Fails open: if /v1/me can't be read we let the person through rather than trapping them on the
+ * set-password page over a blip. gventz-api's own gate is the real enforcement.
+ */
+const hasPassword = cache(async (): Promise<boolean> => {
+  try {
+    return (await (await api()).GET("/v1/me").then(data)).passwordSet;
+  } catch (error) {
+    // The API refusing with this code is itself proof there is no password.
+    if (error instanceof ApiError && error.code === "auth.password_setup_required") return false;
+    return true;
+  }
+});
+
 // Signed-in user (Supabase is used for sign-in only), or a redirect to sign-in that comes back.
-export async function requireUser(returnTo: string): Promise<{ user: User }> {
+// Without a password the person is sent to the set-password page first (Change 9); the page itself
+// passes allowWithoutPassword so it doesn't send them to itself for ever.
+export async function requireUser(returnTo: string, opts: { allowWithoutPassword?: boolean } = {}): Promise<{ user: User }> {
   const supabase = await createSupabaseServerClient();
   const { data: { user } } = await supabase.auth.getUser();
   if (!user) redirect(signInPath(returnTo));
+  if (!opts.allowWithoutPassword && !(await hasPassword())) {
+    redirect(`${SET_PASSWORD_PATH}?next=${encodeURIComponent(returnTo)}`);
+  }
   return { user };
 }
 
