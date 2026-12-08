@@ -613,14 +613,14 @@ isOneToOne: false
                   ]
                 },"profiles": {
                   Row: {
-                    "avatar_path": string | null,"bio": string | null,"country": string | null,"cover_path": string | null,"created_at": string,"dashboard_theme": string,"deleted_at": string | null,"email": string | null,"email_announcements": boolean,"email_followed_hosts": boolean,"email_product": boolean,"facebook": string | null,"full_name": string | null,"gender": string | null,"handle": string | null,"id": string,"instagram": string | null,"language": string | null,"location": string | null,"phone": string | null,"search_text": string | null,"suspended_at": string | null,"suspended_reason": string | null,"verified_at": string | null,"verified_by": string | null,"website": string | null,"x": string | null
+                    "avatar_path": string | null,"bio": string | null,"country": string | null,"cover_path": string | null,"created_at": string,"dashboard_theme": string,"deleted_at": string | null,"email": string | null,"email_announcements": boolean,"email_followed_hosts": boolean,"email_product": boolean,"facebook": string | null,"full_name": string | null,"gender": string | null,"handle": string | null,"id": string,"instagram": string | null,"language": string | null,"location": string | null,"password_set_at": string | null,"phone": string | null,"search_text": string | null,"suspended_at": string | null,"suspended_reason": string | null,"verified_at": string | null,"verified_by": string | null,"website": string | null,"x": string | null
                   }
                   ComputedFields: never
                   Insert: {
-                    "avatar_path"?: string | null,"bio"?: string | null,"country"?: string | null,"cover_path"?: string | null,"created_at"?: string,"dashboard_theme"?: string,"deleted_at"?: string | null,"email"?: string | null,"email_announcements"?: boolean,"email_followed_hosts"?: boolean,"email_product"?: boolean,"facebook"?: string | null,"full_name"?: string | null,"gender"?: string | null,"handle"?: string | null,"id": string,"instagram"?: string | null,"language"?: string | null,"location"?: string | null,"phone"?: string | null,"search_text"?: never,"suspended_at"?: string | null,"suspended_reason"?: string | null,"verified_at"?: string | null,"verified_by"?: string | null,"website"?: string | null,"x"?: string | null
+                    "avatar_path"?: string | null,"bio"?: string | null,"country"?: string | null,"cover_path"?: string | null,"created_at"?: string,"dashboard_theme"?: string,"deleted_at"?: string | null,"email"?: string | null,"email_announcements"?: boolean,"email_followed_hosts"?: boolean,"email_product"?: boolean,"facebook"?: string | null,"full_name"?: string | null,"gender"?: string | null,"handle"?: string | null,"id": string,"instagram"?: string | null,"language"?: string | null,"location"?: string | null,"password_set_at"?: string | null,"phone"?: string | null,"search_text"?: never,"suspended_at"?: string | null,"suspended_reason"?: string | null,"verified_at"?: string | null,"verified_by"?: string | null,"website"?: string | null,"x"?: string | null
                   }
                   Update: {
-                    "avatar_path"?: string | null,"bio"?: string | null,"country"?: string | null,"cover_path"?: string | null,"created_at"?: string,"dashboard_theme"?: string,"deleted_at"?: string | null,"email"?: string | null,"email_announcements"?: boolean,"email_followed_hosts"?: boolean,"email_product"?: boolean,"facebook"?: string | null,"full_name"?: string | null,"gender"?: string | null,"handle"?: string | null,"id"?: string,"instagram"?: string | null,"language"?: string | null,"location"?: string | null,"phone"?: string | null,"search_text"?: never,"suspended_at"?: string | null,"suspended_reason"?: string | null,"verified_at"?: string | null,"verified_by"?: string | null,"website"?: string | null,"x"?: string | null
+                    "avatar_path"?: string | null,"bio"?: string | null,"country"?: string | null,"cover_path"?: string | null,"created_at"?: string,"dashboard_theme"?: string,"deleted_at"?: string | null,"email"?: string | null,"email_announcements"?: boolean,"email_followed_hosts"?: boolean,"email_product"?: boolean,"facebook"?: string | null,"full_name"?: string | null,"gender"?: string | null,"handle"?: string | null,"id"?: string,"instagram"?: string | null,"language"?: string | null,"location"?: string | null,"password_set_at"?: string | null,"phone"?: string | null,"search_text"?: never,"suspended_at"?: string | null,"suspended_reason"?: string | null,"verified_at"?: string | null,"verified_by"?: string | null,"website"?: string | null,"x"?: string | null
                   }
                   Relationships: [
                     {
@@ -838,9 +838,6 @@ isOneToOne: false
                            },
 "has_event_role":
 { Args: { "p_event": string,"p_roles": (string)[] }; Returns: boolean
-                           },
-"has_password":
-{ Args: { "p_user": string }; Returns: boolean
                            },
 "search_fold":
 { Args: { "value": string }; Returns: string

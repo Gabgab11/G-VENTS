@@ -9,6 +9,8 @@ import { safeNextPath } from "@/lib/redirect";
 import { syncLanguageAfterSignIn } from "@/i18n/sync";
 import { isStaffEmailDomain } from "@/lib/staff-email";
 import { PASSWORD_MAX_BYTES, PASSWORD_MIN, type SetPasswordResult } from "@/lib/password";
+import { api } from "@/lib/api/server";
+import { ApiError } from "@/lib/api/problem";
 import {
   isAuthMode,
   isSixDigitCode,
@@ -116,13 +118,17 @@ export async function setPassword(input: { password: unknown; confirm: unknown }
   if (new TextEncoder().encode(password).length > PASSWORD_MAX_BYTES) return { ok: false, message: t("tooLong") };
   if (password !== confirm) return { ok: false, message: t("mismatch") };
 
-  const supabase = await createSupabaseServerClient();
-  const { data: { user } } = await supabase.auth.getUser();
-  if (!user) return { ok: false, message: t("signedOut") };
-  const { error } = await supabase.auth.updateUser({ password });
-  if (error) {
-    // Supabase refuses a password it considers too weak or the same as the current one.
-    return { ok: false, message: error.message || t("failed") };
+  try {
+    // gventz-api sets it in Supabase itself and records that it did, which is what lifts the
+    // auth.password_setup_required gate. It can't trust us to say the password was set, because
+    // Supabase can't be asked afterwards whether one is real.
+    await (await api()).POST("/v1/me/password", { body: { password } });
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 401) return { ok: false, message: t("signedOut") };
+    if (error instanceof ApiError && error.code === "account.password_too_short") return { ok: false, message: t("tooShort", { min: PASSWORD_MIN }) };
+    if (error instanceof ApiError && error.code === "account.password_too_long") return { ok: false, message: t("tooLong") };
+    if (!(error instanceof ApiError)) console.error("[auth] set password", error);
+    return { ok: false, message: t("failed") };
   }
   revalidatePath("/", "layout");
   return { ok: true };

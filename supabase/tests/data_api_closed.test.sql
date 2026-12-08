@@ -4,7 +4,7 @@
 -- as gventz_api. Run by `supabase test db`; rolled back.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(18);
+select plan(15);
 
 -- Every table and sequence, now and in future migrations.
 select is(
@@ -38,12 +38,9 @@ select is(
   (select array_agg(p.proname::text order by p.proname) from pg_proc p
     where p.pronamespace = 'public'::regnamespace and p.prokind in ('f', 'p')
       and p.prorettype <> 'trigger'::regtype),
-  array['email_confirmed', 'has_event_role', 'has_password', 'search_fold'],
-  'only the trigger helper, the API''s email and password checks and the search folding remain');
+  array['email_confirmed', 'has_event_role', 'search_fold'], 'only the trigger helper, the API''s email check and the search folding remain');
 select ok(has_function_privilege('gventz_api', 'public.email_confirmed(uuid, text)', 'execute'),
   'the API role can ask whether an account''s email is confirmed');
-select ok(has_function_privilege('gventz_api', 'public.has_password(uuid)', 'execute'),
-  'the API role can ask whether an account has a password (Change 9)');
 select is(
   (select array_agg(tablename || '.' || policyname order by tablename, policyname) from pg_policies
     where schemaname = 'public' and roles <> array['gventz_api']::name[]),
@@ -86,14 +83,6 @@ select ok(public.email_confirmed('11111111-1111-1111-1111-111111111111', ' Host@
   'a confirmed account matches its email in any case');
 select ok(not public.email_confirmed('11111111-1111-1111-1111-111111111111', 'other@example.com'),
   'another email never matches the account');
--- Change 9: the password-setup gate asks through has_password (20261208000100).
-select ok(not public.has_password('11111111-1111-1111-1111-111111111111'),
-  'an account made before passwords existed has none');
-reset role;
-update auth.users set encrypted_password = '$2a$10$notarealhashonlyfortheassertion' where id = '11111111-1111-1111-1111-111111111111';
-set local role gventz_api;
-select ok(public.has_password('11111111-1111-1111-1111-111111111111'),
-  'an account that has set a password is reported as having one');
 reset role;
 set local role gventz_api;
 select is((select count(*)::int from public.events where id = '33333333-3333-3333-3333-333333333333'), 1,

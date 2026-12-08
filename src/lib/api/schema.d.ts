@@ -4,6 +4,26 @@
  */
 
 export interface paths {
+    "/v1/me/password": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Set my password
+         * @description Sets the signed-in account's password (Change 9). The API sets it in Supabase Auth itself and records that it did, which is what lifts the auth.password_setup_required gate. Accounts made before passwords existed sign in with an email code and must call this before anything else works.
+         */
+        post: operations["MeController_setPassword_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/me": {
         parameters: {
             query?: never;
@@ -2396,6 +2416,10 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
+        SetPasswordDto: {
+            /** @description At least 8 characters and at most 72 bytes (bcrypt only uses the first 72). 400 account.password_too_short / account.password_too_long. */
+            password: string;
+        };
         EmailPreferencesDto: {
             /** @description Hosts' announcements to their guests */
             announcements: boolean;
@@ -5470,6 +5494,42 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    MeController_setPassword_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SetPasswordDto"];
+            };
+        };
+        responses: {
+            /** @description The password was set. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description auth.required, auth.invalid_token, auth.token_expired or auth.anonymous_not_allowed */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description account.password_too_short, account.password_too_long */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
     MeController_getMe_v1: {
         parameters: {
             query?: never;
