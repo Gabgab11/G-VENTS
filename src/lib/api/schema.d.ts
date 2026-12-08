@@ -5715,6 +5715,13 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description staff.admin_only: G-ventZ staff accounts are for the admin dashboard only. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     EventsController_featured_v1: {
@@ -6544,7 +6551,11 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description team.invite_wrong_account */
+            /**
+             * @description team.invite_wrong_account
+             *
+             *     staff.admin_only: G-ventZ staff accounts are for the admin dashboard only.
+             */
             403: {
                 headers: {
                     [name: string]: unknown;
@@ -7269,6 +7280,13 @@ export interface operations {
             };
             /** @description auth.required, auth.invalid_token, auth.token_expired or auth.anonymous_not_allowed */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description staff.admin_only: G-ventZ staff accounts are for the admin dashboard only. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -9188,6 +9206,13 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description staff.admin_only: G-ventZ staff accounts are for the admin dashboard only. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description host_application.exists */
             409: {
                 headers: {
@@ -9220,6 +9245,13 @@ export interface operations {
             };
             /** @description auth.required, auth.invalid_token, auth.token_expired or auth.anonymous_not_allowed */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description staff.admin_only: G-ventZ staff accounts are for the admin dashboard only. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
@@ -9811,6 +9843,13 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description staff.admin_only: G-ventZ staff accounts are for the admin dashboard only. */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
         };
     };
     MyOrderPaymentController_pay_v1: {
@@ -9834,6 +9873,13 @@ export interface operations {
             };
             /** @description auth.required, auth.invalid_token, auth.token_expired or auth.anonymous_not_allowed */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description staff.admin_only: G-ventZ staff accounts are for the admin dashboard only. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
