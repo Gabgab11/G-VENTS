@@ -11,6 +11,7 @@ import { isStaffEmailDomain } from "@/lib/staff-email";
 import { PASSWORD_MAX_BYTES, PASSWORD_MIN, type SetPasswordResult } from "@/lib/password";
 import { api, data } from "@/lib/api/server";
 import { ApiError } from "@/lib/api/problem";
+import { checkPassword } from "@/lib/password-check";
 import {
   isAuthMode,
   isSixDigitCode,
@@ -200,40 +201,19 @@ export async function verifyPasswordAndSendCode(input: {
     if (!(error instanceof ApiError)) console.error("[auth] password attempt limit", error);
   }
 
-  let res: Response;
-  let body: Record<string, unknown> = {};
-  try {
-    res = await fetch(`${env.supabaseUrl}/auth/v1/token?grant_type=password`, {
-      method: "POST",
-      headers: { apikey: env.supabaseAnonKey, "content-type": "application/json" },
-      // Supabase takes the captcha token here, not as a header (gotrue_meta_security).
-      body: JSON.stringify({ email, password, ...(captchaToken ? { gotrue_meta_security: { captcha_token: captchaToken } } : {}) }),
-      signal: AbortSignal.timeout(10_000),
-    });
-    body = (await res.json().catch(() => ({}))) as Record<string, unknown>;
-  } catch {
-    return { ok: false, reason: "failed", message: t(sendFailureReasonKey("failed")) };
+  switch (await checkPassword(email, password, captchaToken)) {
+    case "ok":
+      // The password was right; now the code, which is what actually signs them in.
+      return deliverCode(email, isAuthMode(input.mode) ? input.mode : "signin", token(input.codeCaptchaToken));
+    case "wrong":
+      return { ok: false, reason: "invalid", message: t("auth.password.wrong") };
+    case "rate_limited":
+      return { ok: false, reason: "rate_limited", message: t(sendFailureReasonKey("rate_limited")) };
+    case "captcha":
+      return { ok: false, reason: "captcha", message: t(sendFailureReasonKey("captcha")) };
+    default:
+      return { ok: false, reason: "failed", message: t(sendFailureReasonKey("failed")) };
   }
-
-  // The password was right; now the code, which is what actually signs them in.
-  if (res.ok) return deliverCode(email, isAuthMode(input.mode) ? input.mode : "signin", token(input.codeCaptchaToken));
-
-  // Only a genuinely wrong password is reported as one. Anything else said "that password isn't
-  // right" before, which sent people in circles over a captcha or a misconfiguration.
-  const code = String(body.error_code ?? body.error ?? "");
-  const detail = String(body.msg ?? body.error_description ?? "");
-  if (code === "invalid_credentials" || /invalid login credentials/i.test(detail)) {
-    return { ok: false, reason: "invalid", message: t("auth.password.wrong") };
-  }
-  if (res.status === 429 || code === "over_request_rate_limit") {
-    return { ok: false, reason: "rate_limited", message: t(sendFailureReasonKey("rate_limited")) };
-  }
-  if (/captcha/i.test(code) || /captcha/i.test(detail)) {
-    console.error(`[auth] password sign-in captcha: ${res.status} ${code} ${detail}`);
-    return { ok: false, reason: "captcha", message: t(sendFailureReasonKey("captcha")) };
-  }
-  console.error(`[auth] password sign-in: ${res.status} ${code} ${detail}`);
-  return { ok: false, reason: "failed", message: t(sendFailureReasonKey("failed")) };
 }
 
 /**
