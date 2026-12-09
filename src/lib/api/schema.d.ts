@@ -72,6 +72,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/v1/auth/password-attempt": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Count a password attempt
+         * @description Called by the website before it checks a password at sign-in (Change 9), so guessing is limited by this API rather than only by Supabase. Limited per address and per client IP, with a burst and an hourly window. Answers 429 rate_limit.exceeded when either runs out; nothing is ever locked out, so no one can shut another person out by guessing at their address.
+         */
+        post: operations["AuthController_passwordAttempt_v1"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/events": {
         parameters: {
             query?: never;
@@ -2549,6 +2569,10 @@ export interface components {
         PasswordRequiredResponse: {
             /** @description The address signs in with a password. False for unknown addresses too, so this never reveals whether an account exists. */
             required: boolean;
+        };
+        PasswordAttemptDto: {
+            /** @example ada@example.com */
+            email: string;
         };
         PlaceInputDto: {
             /** @example ChIJ5yQ8wTH1OxARr3hxS7yEvr0 */
@@ -5677,6 +5701,35 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["PasswordRequiredResponse"];
                 };
+            };
+            /** @description rate_limit.exceeded */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+        };
+    };
+    AuthController_passwordAttempt_v1: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PasswordAttemptDto"];
+            };
+        };
+        responses: {
+            /** @description The attempt is within the limits. */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description rate_limit.exceeded */
             429: {

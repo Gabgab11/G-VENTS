@@ -229,6 +229,7 @@ export default function AuthScreen({ mode, art, adminIntro }: { mode: AuthMode; 
               <button className="si-primary" type="submit" disabled={busy}>
                 {busy ? tp("checking") : tp("continue")}
               </button>
+              <Link href={`/forgot-password`} className="si-link">{tp("forgot")}</Link>
               <button type="button" className="si-link" onClick={() => { setAskPassword(false); setPassword(""); setError(null); }}>
                 {t("code.differentEmail")}
               </button>

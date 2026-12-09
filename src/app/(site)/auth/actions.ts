@@ -188,6 +188,18 @@ export async function verifyPasswordAndSendCode(input: {
   const token = (v: unknown) => (typeof v === "string" && v.length <= 4096 && v ? v : undefined);
   const captchaToken = token(input.captchaToken);
 
+  // Change 9: count the attempt before checking it, so guessing is limited by our own API (per
+  // address and per client IP) and not only by Supabase. 429 means too many; nothing is locked out.
+  try {
+    await (await api({ anonymous: true })).POST("/v1/auth/password-attempt", { body: { email } });
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 429) {
+      return { ok: false, reason: "rate_limited", message: t(sendFailureReasonKey("rate_limited")) };
+    }
+    // The limiter being unreachable must not stop people signing in; Supabase still limits too.
+    if (!(error instanceof ApiError)) console.error("[auth] password attempt limit", error);
+  }
+
   let res: Response;
   let body: Record<string, unknown> = {};
   try {
@@ -222,4 +234,44 @@ export async function verifyPasswordAndSendCode(input: {
   }
   console.error(`[auth] password sign-in: ${res.status} ${code} ${detail}`);
   return { ok: false, reason: "failed", message: t(sendFailureReasonKey("failed")) };
+}
+
+/**
+ * Change 9: emails a password-reset link. The link returns through /auth/callback (the same
+ * exchange Google uses), which sets a session and sends them to /reset-password to choose a new one.
+ *
+ * Always reports success, even for an address with no account: answering differently would turn this
+ * into a way to find out who has an account here.
+ */
+export async function sendPasswordReset(input: { email: unknown; captchaToken?: unknown }): Promise<SendCodeResult> {
+  const email = normalizeEmail(input.email);
+  const t = await getTranslations();
+  if (!email) return { ok: false, reason: "invalid", message: t(sendFailureReasonKey("invalid")) };
+  const captchaToken = typeof input.captchaToken === "string" && input.captchaToken.length <= 4096 ? input.captchaToken : undefined;
+
+  // Prefer the Origin header (Next verifies it against Host for Server Actions, so it can't be
+  // spoofed) and fall back to the configured site URL, never the request Host header.
+  const incoming = await headers();
+  const origin = incoming.get("origin") ?? env.siteUrl;
+  const redirectTo = new URL("/auth/callback", origin);
+  redirectTo.searchParams.set("next", "/reset-password");
+
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: redirectTo.toString(),
+    ...(captchaToken ? { captchaToken } : {}),
+  });
+  if (error) {
+    // A captcha or rate-limit refusal is the sender's problem to fix, so it is worth saying.
+    const code = error.code ?? "";
+    if (code === "captcha_failed" || /captcha/i.test(error.message)) {
+      return { ok: false, reason: "captcha", message: t(sendFailureReasonKey("captcha")) };
+    }
+    if (error.status === 429 || code === "over_email_send_rate_limit" || code === "over_request_rate_limit") {
+      return { ok: false, reason: "rate_limited", message: t(sendFailureReasonKey("rate_limited")) };
+    }
+    // Anything else (including "no such user") is logged and still reported as sent.
+    console.error(`[auth] password reset: ${error.status ?? "?"} ${code}`);
+  }
+  return { ok: true };
 }
