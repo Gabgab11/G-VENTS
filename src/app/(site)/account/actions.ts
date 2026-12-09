@@ -7,6 +7,8 @@ import { api } from "@/lib/api/server";
 import { ApiError, problemMessage } from "@/lib/api/problem";
 import { requireUser } from "@/lib/auth";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
+import { checkPassword } from "@/lib/password-check";
+import { PASSWORD_MIN, passwordProblem } from "@/lib/password";
 import { isEmailPreference, readProfileForm, type EmailPreference, type ProfileField } from "./account-input";
 import type { components } from "@/lib/api/schema";
 
@@ -130,4 +132,63 @@ export async function removeSecurityMethod(formData: FormData): Promise<void> {
   const factorId = String(formData.get("factor_id") ?? "");
   const { error } = await supabase.auth.mfa.unenroll({ factorId });
   redirect(error ? "/account?security=remove-failed#security" : "/account?security=removed#security");
+}
+
+/**
+ * Change 9: changes the password of the signed-in account.
+ *
+ * The current password is checked first. That is the re-authentication: a session someone walked
+ * away from, or one taken from a shared machine, cannot quietly change the password and lock the
+ * owner out. The attempt is counted by gventz-api like a sign-in, so this can't be used to guess
+ * the current password either.
+ *
+ * The new one is set through the API (POST /v1/me/password), the same path as set-password and
+ * reset-password, so profiles.password_set_at keeps telling the truth.
+ */
+export async function changePassword(input: { current: unknown; password: unknown; confirm: unknown; captchaToken?: unknown }): Promise<Result> {
+  const { user } = await requireUser("/account");
+  const t = await getTranslations("account.page.password");
+  const current = typeof input.current === "string" ? input.current : "";
+  const password = typeof input.password === "string" ? input.password : "";
+  const confirm = typeof input.confirm === "string" ? input.confirm : "";
+  const email = user.email ?? "";
+  if (!email) return { ok: false, message: t("failed") };
+
+  const problem = passwordProblem(password, confirm);
+  if (problem) return { ok: false, message: t(problem, { min: PASSWORD_MIN }) };
+  if (!current) return { ok: false, message: t("currentRequired") };
+  if (current === password) return { ok: false, message: t("sameAsCurrent") };
+
+  // Counted before it is checked, so guessing the current password is limited too.
+  try {
+    await (await api({ anonymous: true })).POST("/v1/auth/password-attempt", { body: { email } });
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 429) return { ok: false, message: t("tooMany") };
+    if (!(error instanceof ApiError)) console.error("[account] password attempt limit", error);
+  }
+
+  const captchaToken = typeof input.captchaToken === "string" && input.captchaToken ? input.captchaToken : undefined;
+  switch (await checkPassword(email, current, captchaToken)) {
+    case "ok":
+      break;
+    case "wrong":
+      return { ok: false, message: t("currentWrong") };
+    case "rate_limited":
+      return { ok: false, message: t("tooMany") };
+    case "captcha":
+      return { ok: false, message: t("captcha") };
+    default:
+      return { ok: false, message: t("failed") };
+  }
+
+  try {
+    await (await api()).POST("/v1/me/password", { body: { password } });
+  } catch (error) {
+    if (error instanceof ApiError && error.code === "account.password_too_short") return { ok: false, message: t("tooShort", { min: PASSWORD_MIN }) };
+    if (error instanceof ApiError && error.code === "account.password_too_long") return { ok: false, message: t("tooLong") };
+    if (!(error instanceof ApiError)) console.error("[account] change password", error);
+    return { ok: false, message: t("failed") };
+  }
+  revalidatePath("/account");
+  return { ok: true };
 }

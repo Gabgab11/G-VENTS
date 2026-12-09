@@ -11,6 +11,7 @@ import { isStaffEmailDomain } from "@/lib/staff-email";
 import { PASSWORD_MAX_BYTES, PASSWORD_MIN, type SetPasswordResult } from "@/lib/password";
 import { api, data } from "@/lib/api/server";
 import { ApiError } from "@/lib/api/problem";
+import { checkPassword } from "@/lib/password-check";
 import {
   isAuthMode,
   isSixDigitCode,
@@ -172,27 +173,85 @@ export async function passwordRequired(input: { email: unknown }): Promise<{ req
  * The check goes straight to Supabase's token endpoint rather than through the session client, so a
  * correct password does NOT write a session cookie on its own: without the code, nobody is signed in.
  */
-export async function verifyPasswordAndSendCode(input: { email: unknown; password: unknown; mode?: unknown }): Promise<SendCodeResult> {
+export async function verifyPasswordAndSendCode(input: {
+  email: unknown;
+  password: unknown;
+  mode?: unknown;
+  /** Turnstile token for the password check itself. */
+  captchaToken?: unknown;
+  /** A second, fresh token for the code that follows: a Turnstile token is only good once. */
+  codeCaptchaToken?: unknown;
+}): Promise<SendCodeResult> {
   const email = normalizeEmail(input.email);
   const password = typeof input.password === "string" ? input.password : "";
   const t = await getTranslations();
   if (!email || !password) return { ok: false, reason: "invalid", message: t("auth.password.required") };
+  const token = (v: unknown) => (typeof v === "string" && v.length <= 4096 && v ? v : undefined);
+  const captchaToken = token(input.captchaToken);
 
-  let res: Response;
+  // Change 9: count the attempt before checking it, so guessing is limited by our own API (per
+  // address and per client IP) and not only by Supabase. 429 means too many; nothing is locked out.
   try {
-    res = await fetch(`${env.supabaseUrl}/auth/v1/token?grant_type=password`, {
-      method: "POST",
-      headers: { apikey: env.supabaseAnonKey, "content-type": "application/json" },
-      body: JSON.stringify({ email, password }),
-      signal: AbortSignal.timeout(10_000),
-    });
-  } catch {
-    return { ok: false, reason: "failed", message: t(sendFailureReasonKey("failed")) };
+    await (await api({ anonymous: true })).POST("/v1/auth/password-attempt", { body: { email } });
+  } catch (error) {
+    if (error instanceof ApiError && error.status === 429) {
+      return { ok: false, reason: "rate_limited", message: t(sendFailureReasonKey("rate_limited")) };
+    }
+    // The limiter being unreachable must not stop people signing in; Supabase still limits too.
+    if (!(error instanceof ApiError)) console.error("[auth] password attempt limit", error);
   }
-  if (res.status === 400 || res.status === 401) return { ok: false, reason: "invalid", message: t("auth.password.wrong") };
-  if (res.status === 429) return { ok: false, reason: "rate_limited", message: t(sendFailureReasonKey("rate_limited")) };
-  if (!res.ok) return { ok: false, reason: "failed", message: t(sendFailureReasonKey("failed")) };
 
-  // The password was right; now the code, which is what actually signs them in.
-  return deliverCode(email, isAuthMode(input.mode) ? input.mode : "signin");
+  switch (await checkPassword(email, password, captchaToken)) {
+    case "ok":
+      // The password was right; now the code, which is what actually signs them in.
+      return deliverCode(email, isAuthMode(input.mode) ? input.mode : "signin", token(input.codeCaptchaToken));
+    case "wrong":
+      return { ok: false, reason: "invalid", message: t("auth.password.wrong") };
+    case "rate_limited":
+      return { ok: false, reason: "rate_limited", message: t(sendFailureReasonKey("rate_limited")) };
+    case "captcha":
+      return { ok: false, reason: "captcha", message: t(sendFailureReasonKey("captcha")) };
+    default:
+      return { ok: false, reason: "failed", message: t(sendFailureReasonKey("failed")) };
+  }
+}
+
+/**
+ * Change 9: emails a password-reset link. The link returns through /auth/callback (the same
+ * exchange Google uses), which sets a session and sends them to /reset-password to choose a new one.
+ *
+ * Always reports success, even for an address with no account: answering differently would turn this
+ * into a way to find out who has an account here.
+ */
+export async function sendPasswordReset(input: { email: unknown; captchaToken?: unknown }): Promise<SendCodeResult> {
+  const email = normalizeEmail(input.email);
+  const t = await getTranslations();
+  if (!email) return { ok: false, reason: "invalid", message: t(sendFailureReasonKey("invalid")) };
+  const captchaToken = typeof input.captchaToken === "string" && input.captchaToken.length <= 4096 ? input.captchaToken : undefined;
+
+  // Prefer the Origin header (Next verifies it against Host for Server Actions, so it can't be
+  // spoofed) and fall back to the configured site URL, never the request Host header.
+  const incoming = await headers();
+  const origin = incoming.get("origin") ?? env.siteUrl;
+  const redirectTo = new URL("/auth/callback", origin);
+  redirectTo.searchParams.set("next", "/reset-password");
+
+  const supabase = await createSupabaseServerClient();
+  const { error } = await supabase.auth.resetPasswordForEmail(email, {
+    redirectTo: redirectTo.toString(),
+    ...(captchaToken ? { captchaToken } : {}),
+  });
+  if (error) {
+    // A captcha or rate-limit refusal is the sender's problem to fix, so it is worth saying.
+    const code = error.code ?? "";
+    if (code === "captcha_failed" || /captcha/i.test(error.message)) {
+      return { ok: false, reason: "captcha", message: t(sendFailureReasonKey("captcha")) };
+    }
+    if (error.status === 429 || code === "over_email_send_rate_limit" || code === "over_request_rate_limit") {
+      return { ok: false, reason: "rate_limited", message: t(sendFailureReasonKey("rate_limited")) };
+    }
+    // Anything else (including "no such user") is logged and still reported as sent.
+    console.error(`[auth] password reset: ${error.status ?? "?"} ${code}`);
+  }
+  return { ok: true };
 }

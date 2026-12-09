@@ -478,3 +478,23 @@ body::before {
 .link-btn { color: var(--color-text-muted); }
 .link-btn:hover { color: var(--color-text); }
 .check input { accent-color: var(--color-accent); }
+
+/* Change 9: the password field on sign-in, with a Show/Hide control inside it. */
+.si-password { position: relative; display: block; }
+.si-password .si-input { width: 100%; padding-inline-end: 4.5rem; }
+.si-reveal {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: 12px;
+  transform: translateY(-50%);
+  background: none;
+  border: 0;
+  padding: 6px 8px;
+  color: var(--muted);
+  font: inherit;
+  font-size: var(--text-body-sm);
+  cursor: pointer;
+  border-radius: var(--radius-sm);
+}
+.si-reveal:hover { color: var(--text); }
+.si-reveal:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }

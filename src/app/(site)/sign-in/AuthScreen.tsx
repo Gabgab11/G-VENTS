@@ -36,6 +36,10 @@ export default function AuthScreen({ mode, art, adminIntro }: { mode: AuthMode; 
   // Change 9: sign-in is email, then password (only for accounts that have one), then the code.
   const [askPassword, setAskPassword] = useState(false);
   const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  // A Turnstile token is good once, so the password check and the code each need their own.
+  const [passwordCaptchaToken, setPasswordCaptchaToken] = useState<string | null>(null);
+  const passwordCaptcha = useRef<TurnstileHandle>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [noAccount, setNoAccount] = useState(false);
@@ -111,11 +115,24 @@ export default function AuthScreen({ mode, art, adminIntro }: { mode: AuthMode; 
   async function submitPassword(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
+    // Both Supabase calls behind this are captcha-protected, so wait for the token.
+    if (siteKey && !passwordCaptchaToken) return setError(t("captchaWait"));
     setBusy(true);
-    const result = await verifyPasswordAndSendCode({ email, password, mode }).catch(
+    const result = await verifyPasswordAndSendCode({
+      email,
+      password,
+      mode,
+      captchaToken: siteKey ? passwordCaptchaToken : null,
+      codeCaptchaToken: siteKey ? captchaToken : null,
+    }).catch(
       () => ({ ok: false, reason: "failed", message: tr("shared.emailCode.sendFailed") }) as const,
     );
     setBusy(false);
+    // Each token works once: get fresh ones for the next attempt.
+    passwordCaptcha.current?.reset();
+    setPasswordCaptchaToken(null);
+    captcha.current?.reset();
+    setCaptchaToken(null);
     if (!result.ok) return setError(result.message);
     // The password was right and the code is on its way; it is the code that signs them in.
     setPassword("");
@@ -197,11 +214,22 @@ export default function AuthScreen({ mode, art, adminIntro }: { mode: AuthMode; 
               <h1 className="si-title">{tp("title")}</h1>
               <p className="si-sub">{tp.rich("sub", { email, address: (c) => <span className="auth-email">{c}</span> })}</p>
               <label className="si-label" htmlFor="sign-in-password">{tp("label")}</label>
-              <input id="sign-in-password" className="si-input" type="password" required autoFocus autoComplete="current-password"
-                value={password} onChange={(e) => setPassword(e.target.value)} />
+              <div className="si-password">
+                <input id="sign-in-password" className="si-input" type={showPassword ? "text" : "password"} required autoFocus
+                  autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+                <button type="button" className="si-reveal" onClick={() => setShowPassword((v) => !v)}
+                  aria-pressed={showPassword} aria-controls="sign-in-password">
+                  {showPassword ? tp("hide") : tp("show")}
+                </button>
+              </div>
+              {siteKey && (
+                <Turnstile ref={passwordCaptcha} siteKey={siteKey} onToken={setPasswordCaptchaToken}
+                  onError={() => setError(t("captchaLoad"))} />
+              )}
               <button className="si-primary" type="submit" disabled={busy}>
                 {busy ? tp("checking") : tp("continue")}
               </button>
+              <Link href={`/forgot-password`} className="si-link">{tp("forgot")}</Link>
               <button type="button" className="si-link" onClick={() => { setAskPassword(false); setPassword(""); setError(null); }}>
                 {t("code.differentEmail")}
               </button>
