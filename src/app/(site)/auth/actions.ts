@@ -172,27 +172,54 @@ export async function passwordRequired(input: { email: unknown }): Promise<{ req
  * The check goes straight to Supabase's token endpoint rather than through the session client, so a
  * correct password does NOT write a session cookie on its own: without the code, nobody is signed in.
  */
-export async function verifyPasswordAndSendCode(input: { email: unknown; password: unknown; mode?: unknown }): Promise<SendCodeResult> {
+export async function verifyPasswordAndSendCode(input: {
+  email: unknown;
+  password: unknown;
+  mode?: unknown;
+  /** Turnstile token for the password check itself. */
+  captchaToken?: unknown;
+  /** A second, fresh token for the code that follows: a Turnstile token is only good once. */
+  codeCaptchaToken?: unknown;
+}): Promise<SendCodeResult> {
   const email = normalizeEmail(input.email);
   const password = typeof input.password === "string" ? input.password : "";
   const t = await getTranslations();
   if (!email || !password) return { ok: false, reason: "invalid", message: t("auth.password.required") };
+  const token = (v: unknown) => (typeof v === "string" && v.length <= 4096 && v ? v : undefined);
+  const captchaToken = token(input.captchaToken);
 
   let res: Response;
+  let body: Record<string, unknown> = {};
   try {
     res = await fetch(`${env.supabaseUrl}/auth/v1/token?grant_type=password`, {
       method: "POST",
       headers: { apikey: env.supabaseAnonKey, "content-type": "application/json" },
-      body: JSON.stringify({ email, password }),
+      // Supabase takes the captcha token here, not as a header (gotrue_meta_security).
+      body: JSON.stringify({ email, password, ...(captchaToken ? { gotrue_meta_security: { captcha_token: captchaToken } } : {}) }),
       signal: AbortSignal.timeout(10_000),
     });
+    body = (await res.json().catch(() => ({}))) as Record<string, unknown>;
   } catch {
     return { ok: false, reason: "failed", message: t(sendFailureReasonKey("failed")) };
   }
-  if (res.status === 400 || res.status === 401) return { ok: false, reason: "invalid", message: t("auth.password.wrong") };
-  if (res.status === 429) return { ok: false, reason: "rate_limited", message: t(sendFailureReasonKey("rate_limited")) };
-  if (!res.ok) return { ok: false, reason: "failed", message: t(sendFailureReasonKey("failed")) };
 
   // The password was right; now the code, which is what actually signs them in.
-  return deliverCode(email, isAuthMode(input.mode) ? input.mode : "signin");
+  if (res.ok) return deliverCode(email, isAuthMode(input.mode) ? input.mode : "signin", token(input.codeCaptchaToken));
+
+  // Only a genuinely wrong password is reported as one. Anything else said "that password isn't
+  // right" before, which sent people in circles over a captcha or a misconfiguration.
+  const code = String(body.error_code ?? body.error ?? "");
+  const detail = String(body.msg ?? body.error_description ?? "");
+  if (code === "invalid_credentials" || /invalid login credentials/i.test(detail)) {
+    return { ok: false, reason: "invalid", message: t("auth.password.wrong") };
+  }
+  if (res.status === 429 || code === "over_request_rate_limit") {
+    return { ok: false, reason: "rate_limited", message: t(sendFailureReasonKey("rate_limited")) };
+  }
+  if (/captcha/i.test(code) || /captcha/i.test(detail)) {
+    console.error(`[auth] password sign-in captcha: ${res.status} ${code} ${detail}`);
+    return { ok: false, reason: "captcha", message: t(sendFailureReasonKey("captcha")) };
+  }
+  console.error(`[auth] password sign-in: ${res.status} ${code} ${detail}`);
+  return { ok: false, reason: "failed", message: t(sendFailureReasonKey("failed")) };
 }
