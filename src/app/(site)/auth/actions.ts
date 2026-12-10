@@ -138,6 +138,8 @@ export async function setPassword(input: { password: unknown; confirm: unknown }
     await (await api()).POST("/v1/me/password", { body: { password } });
   } catch (error) {
     if (error instanceof ApiError && error.status === 401) return { ok: false, message: t("signedOut") };
+    // An existing password is replaced only right after a reset link or emailed code (gventz-api).
+    if (error instanceof ApiError && error.code === "auth.current_password_required") return { ok: false, message: t("proofNeeded") };
     if (error instanceof ApiError && error.code === "account.password_too_short") return { ok: false, message: t("tooShort", { min: PASSWORD_MIN }) };
     if (error instanceof ApiError && error.code === "account.password_too_long") return { ok: false, message: t("tooLong") };
     if (!(error instanceof ApiError)) console.error("[auth] set password", error);

@@ -7,8 +7,7 @@ import { api } from "@/lib/api/server";
 import { ApiError, problemMessage } from "@/lib/api/problem";
 import { requireUser } from "@/lib/auth";
 import { createSupabaseServerClient } from "@/lib/supabase/server";
-import { checkPassword } from "@/lib/password-check";
-import { PASSWORD_MIN, passwordProblem } from "@/lib/password";
+import { PASSWORD_MIN, passwordChangeProblem, passwordProblem } from "@/lib/password";
 import { isEmailPreference, readProfileForm, type EmailPreference, type ProfileField } from "./account-input";
 import type { components } from "@/lib/api/schema";
 
@@ -137,10 +136,9 @@ export async function removeSecurityMethod(formData: FormData): Promise<void> {
 /**
  * Change 9: changes the password of the signed-in account.
  *
- * The current password is checked first. That is the re-authentication: a session someone walked
- * away from, or one taken from a shared machine, cannot quietly change the password and lock the
- * owner out. The attempt is counted by gventz-api like a sign-in, so this can't be used to guess
- * the current password either.
+ * The current password is the re-authentication: a session someone walked away from, or one taken
+ * from a shared machine, cannot quietly change the password and lock the owner out. gventz-api
+ * checks it and counts the attempt like a sign-in, so this can't be used to guess it either.
  *
  * The new one is set through the API (POST /v1/me/password), the same path as set-password and
  * reset-password, so profiles.password_set_at keeps telling the truth.
@@ -159,35 +157,15 @@ export async function changePassword(input: { current: unknown; password: unknow
   if (!current) return { ok: false, message: t("currentRequired") };
   if (current === password) return { ok: false, message: t("sameAsCurrent") };
 
-  // Counted before it is checked, so guessing the current password is limited too.
-  try {
-    await (await api({ anonymous: true })).POST("/v1/auth/password-attempt", { body: { email } });
-  } catch (error) {
-    if (error instanceof ApiError && error.status === 429) return { ok: false, message: t("tooMany") };
-    if (!(error instanceof ApiError)) console.error("[account] password attempt limit", error);
-  }
-
+  // gventz-api checks the current password itself (2026-12-10), within the sign-in attempt limits,
+  // and refuses a wrong one. Checking it only here left the rule to whichever page was used: the
+  // set-password and reset pages, or a direct API call, skipped it.
   const captchaToken = typeof input.captchaToken === "string" && input.captchaToken ? input.captchaToken : undefined;
-  switch (await checkPassword(email, current, captchaToken)) {
-    case "ok":
-      break;
-    case "wrong":
-      return { ok: false, message: t("currentWrong") };
-    case "rate_limited":
-      return { ok: false, message: t("tooMany") };
-    case "captcha":
-      return { ok: false, message: t("captcha") };
-    default:
-      return { ok: false, message: t("failed") };
-  }
-
   try {
-    await (await api()).POST("/v1/me/password", { body: { password } });
+    await (await api()).POST("/v1/me/password", { body: { password, currentPassword: current, ...(captchaToken ? { captchaToken } : {}) } });
   } catch (error) {
-    if (error instanceof ApiError && error.code === "account.password_too_short") return { ok: false, message: t("tooShort", { min: PASSWORD_MIN }) };
-    if (error instanceof ApiError && error.code === "account.password_too_long") return { ok: false, message: t("tooLong") };
     if (!(error instanceof ApiError)) console.error("[account] change password", error);
-    return { ok: false, message: t("failed") };
+    return { ok: false, message: t(passwordChangeProblem(error instanceof ApiError ? error : null), { min: PASSWORD_MIN }) };
   }
   revalidatePath("/account");
   return { ok: true };
