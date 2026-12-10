@@ -12,13 +12,12 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: t("metaTitle"), robots: { index: false, follow: false } };
 }
 
-// Change 9: sign-in is moving to a password plus the email code. Accounts made before passwords
-// existed sign in with a code and land here: requireUser sends them to this page from everywhere
-// else, and gventz-api refuses everything but GET /v1/me with auth.password_setup_required until
-// the password is set. This page passes allowWithoutPassword, or it would send itself here for ever.
+// Adding a password (it's optional: code and Google sign-in work without one), and where sign-up
+// lands if the password chosen there couldn't be saved. The password goes through gventz-api, so
+// profiles.password_set_at stays true to what happened.
 export default async function SetPasswordPage({ searchParams }: { searchParams: Promise<{ next?: string }> }) {
   const sp = await searchParams;
-  await requireUser(SET_PASSWORD_PATH, { allowWithoutPassword: true });
+  await requireUser(SET_PASSWORD_PATH);
   const t = await getTranslations("auth.setPassword");
   return (
     <>
