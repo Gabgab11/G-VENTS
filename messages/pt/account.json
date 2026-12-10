@@ -2,7 +2,7 @@
   "security": {
     "metaTitle": "Login em duas etapas · G-ventZ",
     "title": "Login em duas etapas",
-    "intro": "Entre com sua senha, um código enviado ao seu e-mail ou o Google. Adicione uma chave de acesso ou um app autenticador como segunda etapa para mais proteção.",
+    "intro": "Uma segunda verificação depois do código enviado por e-mail, para áreas sensíveis. Obrigatório para a equipe da G-ventZ e recomendado para organizadores. Use uma <b>chave de acesso</b> (sua impressão digital, seu rosto ou o PIN do dispositivo) ou um <b>aplicativo autenticador</b>.",
     "done": "O login em duas etapas está ativado e esta sessão está confirmada.",
     "removed": "Removido.",
     "removeFailed": "Não foi possível remover. Confirme que é você primeiro e tente novamente.",
@@ -245,7 +245,7 @@
     },
     "security": {
       "title": "Login e segurança",
-      "intro": "Você entra com um código enviado para o seu e-mail, então não há senha para lembrar. Adicione uma chave de acesso ou um aplicativo autenticador como segunda etapa para mais proteção.",
+      "intro": "Entre com sua senha, um código enviado ao seu e-mail ou o Google. Adicione uma chave de acesso ou um app autenticador como segunda etapa para mais proteção.",
       "confirmHint": "Confirme que é você com um dos seus métodos para gerenciá-los."
     },
     "sessions": {

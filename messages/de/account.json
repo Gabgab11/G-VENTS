@@ -2,7 +2,7 @@
   "security": {
     "metaTitle": "Zwei-Schritt-Anmeldung · G-ventZ",
     "title": "Zwei-Schritt-Anmeldung",
-    "intro": "Melde dich mit deinem Passwort, einem Code per E-Mail oder mit Google an. Füge einen Passkey oder eine Authenticator-App als zweiten Schritt hinzu, um dein Konto zusätzlich zu schützen.",
+    "intro": "Eine zweite Prüfung nach Ihrem E-Mail-Code, für sensible Bereiche. Pflicht für G-ventZ-Mitarbeitende und empfohlen für Veranstalter. Verwenden Sie einen <b>Passkey</b> (Ihren Fingerabdruck, Ihr Gesicht oder die PIN Ihres Geräts) oder eine <b>Authenticator-App</b>.",
     "done": "Die Zwei-Schritt-Anmeldung ist aktiviert und diese Sitzung ist bestätigt.",
     "removed": "Entfernt.",
     "removeFailed": "Das konnte nicht entfernt werden. Bestätigen Sie zuerst, dass Sie es sind, und versuchen Sie es dann erneut.",
@@ -245,7 +245,7 @@
     },
     "security": {
       "title": "Anmeldung & Sicherheit",
-      "intro": "Sie melden sich mit einem Code an, den wir an Ihre E-Mail-Adresse senden – ein Passwort gibt es nicht. Fügen Sie einen Passkey oder eine Authenticator-App als zweiten Schritt hinzu, um Ihr Konto zusätzlich zu schützen.",
+      "intro": "Melde dich mit deinem Passwort, einem Code per E-Mail oder mit Google an. Füge einen Passkey oder eine Authenticator-App als zweiten Schritt hinzu, um dein Konto zusätzlich zu schützen.",
       "confirmHint": "Bestätigen Sie mit einer Ihrer Methoden, dass Sie es sind, um sie zu verwalten."
     },
     "sessions": {

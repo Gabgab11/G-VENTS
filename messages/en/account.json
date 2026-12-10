@@ -2,7 +2,7 @@
   "security": {
     "metaTitle": "Two-step sign-in · G-ventZ",
     "title": "Two-step sign-in",
-    "intro": "Sign in with your password, a code sent to your email, or Google. Add a passkey or an authenticator app as a second step for extra protection.",
+    "intro": "A second check after your email code, for sensitive areas. Required for G-ventZ staff and recommended for hosts. Use a <b>passkey</b> (your fingerprint, face or device PIN) or an <b>authenticator app</b>.",
     "done": "Two-step sign-in is on and this session is confirmed.",
     "removed": "Removed.",
     "removeFailed": "That couldn't be removed. Confirm it's you first, then try again.",
@@ -245,7 +245,7 @@
     },
     "security": {
       "title": "Sign-in & security",
-      "intro": "You sign in with a code sent to your email, so there is no password to remember. Add a passkey or an authenticator app as a second step for extra protection.",
+      "intro": "Sign in with your password, a code sent to your email, or Google. Add a passkey or an authenticator app as a second step for extra protection.",
       "confirmHint": "Confirm it's you with one of your methods to manage them."
     },
     "sessions": {
