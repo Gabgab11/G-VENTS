@@ -273,8 +273,8 @@
     },
     "password": {
       "title": "Password",
-      "intro": "You sign in with this password and the code we email you. Changing it needs your current one.",
-      "introNone": "Set a password for your account. You'll use it with the code we email you each time you sign in.",
+      "intro": "Du kannst dich mit diesem Passwort, einem Code per E-Mail oder Google anmelden. Zum Ändern brauchst du das aktuelle.",
+      "introNone": "Du meldest dich mit einem Code per E-Mail oder mit Google an. Füge ein Passwort hinzu, wenn du dich auch damit anmelden möchtest.",
       "currentLabel": "Current password",
       "newLabel": "New password",
       "confirmLabel": "Confirm new password",
@@ -293,7 +293,9 @@
       "tooMany": "Too many attempts. Please wait a minute and try again.",
       "captcha": "The robot check didn't pass. Please try again.",
       "captchaWait": "Just a moment — finishing the robot check.",
-      "failed": "We couldn't change your password. Please try again."
+      "failed": "We couldn't change your password. Please try again.",
+      "add": "Passwort hinzufügen",
+      "added": "Dein Passwort wurde hinzugefügt."
     }
   }
 }

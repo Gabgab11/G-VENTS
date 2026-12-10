@@ -10,8 +10,10 @@ import { changePassword } from "./actions";
 import s from "./account.module.css";
 
 // Change 9: changing the password needs the current one, which is the re-authentication: a session
-// left open on a shared machine can't quietly take the account over. The check runs against
+// left open on a shared machine can't quietly take the account over. gventz-api checks it against
 // Supabase, which is captcha-protected, so the robot check is here too when one is configured.
+// An account without a password (code or Google sign-in, 2026-12-10) can add one: no current
+// password to give, and the API allows a first password with the session alone.
 export default function ChangePasswordSection({ passwordSet }: { passwordSet: boolean }) {
   const t = useTranslations("account.page.password");
   const siteKey = env.turnstileSiteKey;
@@ -27,7 +29,7 @@ export default function ChangePasswordSection({ passwordSet }: { passwordSet: bo
 
   const problem = passwordProblem(password, confirm);
   const mismatch = problem === "mismatch" && confirm.length > 0;
-  const ready = current.length > 0 && problem === null;
+  const ready = (!passwordSet || current.length > 0) && problem === null;
 
   function submit(event: FormEvent) {
     event.preventDefault();
@@ -54,12 +56,14 @@ export default function ChangePasswordSection({ passwordSet }: { passwordSet: bo
       <CardHeader title={t("title")} />
       <form onSubmit={submit} className={s.passwordForm}>
         <p className={s.passwordIntro}>{passwordSet ? t("intro") : t("introNone")}</p>
-        {done && <Banner tone="success" title={t("saved")} />}
+        {done && <Banner tone="success" title={passwordSet ? t("saved") : t("added")} />}
         {error && <Banner tone="danger" title={error} />}
-        <Field label={t("currentLabel")}>
-          <Input name="current" type={show ? "text" : "password"} autoComplete="current-password" required
-            value={current} onChange={(e) => setCurrent(e.target.value)} />
-        </Field>
+        {passwordSet && (
+          <Field label={t("currentLabel")}>
+            <Input name="current" type={show ? "text" : "password"} autoComplete="current-password" required
+              value={current} onChange={(e) => setCurrent(e.target.value)} />
+          </Field>
+        )}
         <Field label={t("newLabel")} hint={t("hint", { min: PASSWORD_MIN })}>
           <Input name="password" type={show ? "text" : "password"} autoComplete="new-password" required
             value={password} onChange={(e) => setPassword(e.target.value)} />
@@ -73,7 +77,7 @@ export default function ChangePasswordSection({ passwordSet }: { passwordSet: bo
         </Button>
         {siteKey && <Turnstile ref={captcha} siteKey={siteKey} onToken={setCaptchaToken} onError={() => setError(t("failed"))} />}
         <Button variant="primary" type="submit" loading={pending} disabled={!ready || pending}>
-          {pending ? t("saving") : t("save")}
+          {pending ? t("saving") : passwordSet ? t("save") : t("add")}
         </Button>
       </form>
     </Card>

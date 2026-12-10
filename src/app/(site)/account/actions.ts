@@ -154,15 +154,15 @@ export async function changePassword(input: { current: unknown; password: unknow
 
   const problem = passwordProblem(password, confirm);
   if (problem) return { ok: false, message: t(problem, { min: PASSWORD_MIN }) };
-  if (!current) return { ok: false, message: t("currentRequired") };
-  if (current === password) return { ok: false, message: t("sameAsCurrent") };
+  // No current password: adding a first one (the API refuses that for an account that has one).
+  if (current && current === password) return { ok: false, message: t("sameAsCurrent") };
 
   // gventz-api checks the current password itself (2026-12-10), within the sign-in attempt limits,
   // and refuses a wrong one. Checking it only here left the rule to whichever page was used: the
   // set-password and reset pages, or a direct API call, skipped it.
   const captchaToken = typeof input.captchaToken === "string" && input.captchaToken ? input.captchaToken : undefined;
   try {
-    await (await api()).POST("/v1/me/password", { body: { password, currentPassword: current, ...(captchaToken ? { captchaToken } : {}) } });
+    await (await api()).POST("/v1/me/password", { body: { password, ...(current ? { currentPassword: current } : {}), ...(captchaToken ? { captchaToken } : {}) } });
   } catch (error) {
     if (!(error instanceof ApiError)) console.error("[account] change password", error);
     return { ok: false, message: t(passwordChangeProblem(error instanceof ApiError ? error : null), { min: PASSWORD_MIN }) };
