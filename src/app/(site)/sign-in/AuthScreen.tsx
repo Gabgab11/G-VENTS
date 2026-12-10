@@ -231,13 +231,18 @@ export default function AuthScreen({ mode, art, adminIntro }: { mode: AuthMode; 
                   <label className="si-label" htmlFor="sign-in-password">{tp("label")}</label>
                   {passwordInput("sign-in-password", password, setPassword, "current-password")}
                   {robotCheck}
-                  <button className="si-primary" type="submit" disabled={busy}>{busy ? tp("checking") : tp("logIn")}</button>
+                  {/* Two equal ways in, side by side: the password, or a code to the same address. */}
+                  <div className="si-actions">
+                    <button className="si-primary" type="submit" disabled={busy}>{busy ? tp("checking") : tp("logIn")}</button>
+                    <button type="button" className="si-secondary" onClick={() => void sendCode()} disabled={busy}>
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" />
+                      </svg>
+                      {busy ? t("sending") : t("sendInstead")}
+                    </button>
+                  </div>
                   {/* The email is not carried over in the URL; the reset page asks for it again. */}
                   <Link href="/forgot-password" className="si-link">{tp("forgot")}</Link>
-                  <div className="si-divider" role="separator"><span>{t("or")}</span></div>
-                  <button type="button" className="si-secondary" onClick={() => void sendCode()} disabled={busy}>
-                    {busy ? t("sending") : t("sendInstead")}
-                  </button>
                 </form>
               ) : (
                 <form onSubmit={signUp} className="si-form">
