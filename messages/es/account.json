@@ -2,7 +2,7 @@
   "security": {
     "metaTitle": "Inicio de sesión en dos pasos · G-ventZ",
     "title": "Inicio de sesión en dos pasos",
-    "intro": "Una segunda verificación después de su código por correo electrónico, para las áreas sensibles. Obligatorio para el personal de G-ventZ y recomendado para los anfitriones. Use una <b>llave de acceso</b> (su huella, su rostro o el PIN del dispositivo) o una <b>aplicación de autenticación</b>.",
+    "intro": "Inicia sesión con tu contraseña, un código enviado a tu correo o Google. Añade una llave de acceso o una app de autenticación como segundo paso para más protección.",
     "done": "El inicio de sesión en dos pasos está activado y esta sesión está confirmada.",
     "removed": "Eliminado.",
     "removeFailed": "No se pudo eliminar. Primero confirme que es usted y vuelva a intentarlo.",

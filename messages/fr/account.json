@@ -2,7 +2,7 @@
   "security": {
     "metaTitle": "Connexion en deux étapes · G-ventZ",
     "title": "Connexion en deux étapes",
-    "intro": "Une seconde vérification après votre code reçu par e-mail, pour les espaces sensibles. Obligatoire pour l'équipe G-ventZ et recommandée pour les organisateurs. Utilisez une <b>clé d'accès</b> (votre empreinte digitale, votre visage ou le code PIN de votre appareil) ou une <b>application d'authentification</b>.",
+    "intro": "Connectez-vous avec votre mot de passe, un code envoyé par e-mail ou Google. Ajoutez une clé d'accès ou une application d'authentification comme deuxième étape pour plus de protection.",
     "done": "La connexion en deux étapes est activée et cette session est confirmée.",
     "removed": "Supprimé.",
     "removeFailed": "Impossible de supprimer cet élément. Confirmez d'abord votre identité, puis réessayez.",
