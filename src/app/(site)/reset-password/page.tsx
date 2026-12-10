@@ -15,11 +15,9 @@ export async function generateMetadata(): Promise<Metadata> {
 // a session, so by the time anyone is here they have proved they can read that mailbox. Choosing the
 // new password reuses the set-password form, and goes through the API the same way, so
 // profiles.password_set_at stays true to what happened.
-//
-// allowWithoutPassword: an account whose password was never set can arrive here too, and must not be
-// bounced to /set-password and lose the reset it just started.
+// An account that never had a password can arrive here too, and simply gets its first one.
 export default async function ResetPasswordPage() {
-  await requireUser("/reset-password", { allowWithoutPassword: true });
+  await requireUser("/reset-password");
   const t = await getTranslations("auth.resetPassword");
   return (
     <>
