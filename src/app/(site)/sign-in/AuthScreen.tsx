@@ -6,7 +6,8 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { pageFonts } from "@/app/fonts";
-import { passwordRequired, sendEmailCode, startGoogleSignIn, verifyEmailCode, verifyPasswordAndSendCode } from "@/app/(site)/auth/actions";
+import { finishSignUp, sendEmailCode, signInWithPassword, startGoogleSignIn, startSignUp, verifyEmailCode } from "@/app/(site)/auth/actions";
+import { PASSWORD_MIN } from "@/lib/password";
 import type { AuthMode } from "@/lib/email-code";
 import { safeNextPath } from "@/lib/redirect";
 import BackLink from "@/components/BackLink";
@@ -15,9 +16,11 @@ import Turnstile, { type TurnstileHandle } from "@/components/Turnstile";
 import { env } from "@/lib/env";
 import ColorModeToggle from "@/components/ColorModeToggle";
 
-// Log in and sign up share one screen (no passwords: Google or a 6-digit email code). Log in only
-// sends codes to existing accounts, so a typo or a new visitor is pointed to sign up instead of
-// silently creating an account; sign up creates it. Google does both. Every Supabase call runs in a
+// Log in and sign up share one screen (2026-12-10). Log in has three equal ways in: email and
+// password, a 6-digit emailed code, or Google. Sign up is email and a chosen password, then the
+// emailed code to confirm the address; the password is saved only once the code is right. Log in
+// only sends codes to existing accounts, so a typo or a new visitor is pointed to sign up instead
+// of silently creating one. Google does both. Every Supabase call runs in a
 // server action (src/app/auth/actions.ts): the browser never talks to Supabase. The picture (`art`,
 // SignInArt) is rendered on the server by the page, so its text is translated there.
 //
@@ -33,13 +36,9 @@ export default function AuthScreen({ mode, art, adminIntro }: { mode: AuthMode; 
   const tr = useTranslations();
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
-  // Change 9: sign-in is email, then password (only for accounts that have one), then the code.
-  const [askPassword, setAskPassword] = useState(false);
   const [password, setPassword] = useState("");
+  const [confirm, setConfirm] = useState("");
   const [showPassword, setShowPassword] = useState(false);
-  // A Turnstile token is good once, so the password check and the code each need their own.
-  const [passwordCaptchaToken, setPasswordCaptchaToken] = useState<string | null>(null);
-  const passwordCaptcha = useRef<TurnstileHandle>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [noAccount, setNoAccount] = useState(false);
@@ -84,73 +83,94 @@ export default function AuthScreen({ mode, art, adminIntro }: { mode: AuthMode; 
     setError(result.error);
   }
 
-  async function sendCode(e: React.FormEvent) {
-    e.preventDefault();
+  /** Each Turnstile token works once: get a fresh one for the next request. */
+  function freshCaptcha() {
+    captcha.current?.reset();
+    setCaptchaToken(null);
+  }
+  const failed = () => ({ ok: false, reason: "failed", message: tr("shared.emailCode.sendFailed") }) as const;
+
+  function leave(path: string) {
+    markLeavingSignIn();
+    // replace, not a new entry: the sign-in page doesn't stay in this tab's history.
+    window.location.replace(path);
+  }
+
+  /** Email me a code: the admin screen's only way in, and "instead of a password" on log in. */
+  async function sendCode(e?: React.FormEvent) {
+    e?.preventDefault();
     setError(null);
     setNoAccount(false);
     if (siteKey && !captchaToken) return setError(t("captchaWait"));
-    // Change 9: log in asks for the password first when the account has one. Accounts made before
-    // passwords, Google accounts and the admin screen go straight to the code.
-    if (mode === "signin" && !admin && !askPassword) {
-      setBusy(true);
-      const { required } = await passwordRequired({ email }).catch(() => ({ required: false }));
-      setBusy(false);
-      if (required) return setAskPassword(true);
-    }
     setBusy(true);
-    const result = await sendEmailCode({ email, mode: admin ? "signup" : mode, admin, captchaToken: siteKey ? captchaToken : null }).catch(
-      () => ({ ok: false, reason: "failed", message: tr("shared.emailCode.sendFailed") }) as const,
-    );
+    const result = await sendEmailCode({ email, mode: admin ? "signup" : "signin", admin, captchaToken: siteKey ? captchaToken : null }).catch(failed);
     setBusy(false);
-    // Each token works once: get a fresh one for the next request.
-    captcha.current?.reset();
-    setCaptchaToken(null);
+    freshCaptcha();
     if (!result.ok) {
       if (result.reason === "no_account") return setNoAccount(true);
       return setError(result.message);
     }
+    setPassword("");
     setSent(true);
   }
 
-  async function submitPassword(e: React.FormEvent) {
+  /** Log in with email and password: signed in straight away, no code. */
+  async function logIn(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    // Both Supabase calls behind this are captcha-protected, so wait for the token.
-    if (siteKey && !passwordCaptchaToken) return setError(t("captchaWait"));
+    setNoAccount(false);
+    if (siteKey && !captchaToken) return setError(t("captchaWait"));
     setBusy(true);
-    const result = await verifyPasswordAndSendCode({
-      email,
-      password,
-      mode,
-      captchaToken: siteKey ? passwordCaptchaToken : null,
-      codeCaptchaToken: siteKey ? captchaToken : null,
-    }).catch(
-      () => ({ ok: false, reason: "failed", message: tr("shared.emailCode.sendFailed") }) as const,
-    );
-    setBusy(false);
-    // Each token works once: get fresh ones for the next attempt.
-    passwordCaptcha.current?.reset();
-    setPasswordCaptchaToken(null);
-    captcha.current?.reset();
-    setCaptchaToken(null);
-    if (!result.ok) return setError(result.message);
-    // The password was right and the code is on its way; it is the code that signs them in.
+    const result = await signInWithPassword({ email, password, captchaToken: siteKey ? captchaToken : null }).catch(failed);
+    freshCaptcha();
+    if (!result.ok) {
+      setBusy(false);
+      return setError(result.message);
+    }
     setPassword("");
+    leave(nextPath());
+  }
+
+  /** Sign up, step 1: choose a password, then we email the code. The password stays here until then. */
+  async function signUp(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    if (password !== confirm) return setError(tr("auth.setPassword.mismatch"));
+    if (siteKey && !captchaToken) return setError(t("captchaWait"));
+    setBusy(true);
+    const result = await startSignUp({ email, password, confirm, captchaToken: siteKey ? captchaToken : null }).catch(failed);
+    setBusy(false);
+    freshCaptcha();
+    if (!result.ok) return setError(result.message);
     setSent(true);
   }
 
   async function verifyCode(code: string) {
     setError(null);
     setBusy(true);
-    const result = await verifyEmailCode({ email, code }).catch(
+    const signingUp = mode === "signup" && !admin;
+    const result = await (signingUp ? finishSignUp({ email, code, password }) : verifyEmailCode({ email, code })).catch(
       () => ({ ok: false, message: t("verifyFailed") }) as const,
     );
     setBusy(false);
     if (!result.ok) return setError(result.message);
-    markLeavingSignIn();
-    // replace, not a new entry: the sign-in page doesn't stay in this tab's history.
-    window.location.replace(nextPath());
+    setPassword("");
+    setConfirm("");
+    // Signed in, but the chosen password couldn't be saved: let them set it again.
+    if ("passwordSaved" in result && !result.passwordSaved) return leave(`/set-password?next=${encodeURIComponent(nextPath())}`);
+    leave(nextPath());
   }
+
+  const passwordInput = (id: string, value: string, onChange: (v: string) => void, autoComplete: string) => (
+    <div className="si-password">
+      <input id={id} className="si-input" type={showPassword ? "text" : "password"} required autoComplete={autoComplete}
+        value={value} onChange={(e) => onChange(e.target.value)} />
+      <button type="button" className="si-reveal" onClick={() => setShowPassword((v) => !v)} aria-pressed={showPassword} aria-controls={id}>
+        {showPassword ? tp("hide") : tp("show")}
+      </button>
+    </div>
+  );
+  const robotCheck = siteKey ? <Turnstile ref={captcha} siteKey={siteKey} onToken={setCaptchaToken} onError={() => setError(t("captchaLoad"))} /> : null;
 
   return (
     <main className={`si ${pageFonts}`}>
@@ -164,7 +184,7 @@ export default function AuthScreen({ mode, art, adminIntro }: { mode: AuthMode; 
         </header>
 
         <div className="si-body">
-          {!sent && !askPassword ? (
+          {!sent ? (
             <>
               {admin ? adminIntro : (
               <>
@@ -195,52 +215,50 @@ export default function AuthScreen({ mode, art, adminIntro }: { mode: AuthMode; 
               </button>
               <div className="si-divider" role="separator"><span>{t("divider")}</span></div>
               </>)}
-              <form onSubmit={sendCode} className="si-form">
-                <label className="si-label" htmlFor="sign-in-email">{t("emailLabel")}</label>
-                <input id="sign-in-email" className="si-input" type="email" required autoFocus autoComplete="email" value={email}
-                  onChange={(e) => setEmail(e.target.value)} placeholder={t("emailPlaceholder")} />
-                {siteKey && (
-                  <Turnstile ref={captcha} siteKey={siteKey} onToken={setCaptchaToken}
-                    onError={() => setError(t("captchaLoad"))} />
-                )}
-                <button className="si-primary" type="submit" disabled={busy}>
-                  {busy ? t("sending") : t("send")}
-                </button>
-                {/* Also on the first step, not only after the password prompt: that prompt appears
-                    only for accounts that already have a password, so others could never find it.
-                    Same page and protections as below (captcha, same answer for every address), and
-                    the email is not carried over in the URL. Not on the staff screen (code only). */}
-                {mode === "signin" && !admin && (
+              {admin ? (
+                <form onSubmit={sendCode} className="si-form">
+                  <label className="si-label" htmlFor="sign-in-email">{t("emailLabel")}</label>
+                  <input id="sign-in-email" className="si-input" type="email" required autoFocus autoComplete="email" value={email}
+                    onChange={(e) => setEmail(e.target.value)} placeholder={t("emailPlaceholder")} />
+                  {robotCheck}
+                  <button className="si-primary" type="submit" disabled={busy}>{busy ? t("sending") : t("send")}</button>
+                </form>
+              ) : mode === "signin" ? (
+                <form onSubmit={logIn} className="si-form">
+                  <label className="si-label" htmlFor="sign-in-email">{t("emailLabel")}</label>
+                  <input id="sign-in-email" className="si-input" type="email" required autoFocus autoComplete="email" value={email}
+                    onChange={(e) => setEmail(e.target.value)} placeholder={t("emailPlaceholder")} />
+                  <label className="si-label" htmlFor="sign-in-password">{tp("label")}</label>
+                  {passwordInput("sign-in-password", password, setPassword, "current-password")}
+                  {robotCheck}
+                  {/* Two equal ways in, side by side: the password, or a code to the same address. */}
+                  <div className="si-actions">
+                    <button className="si-primary" type="submit" disabled={busy}>{busy ? tp("checking") : tp("logIn")}</button>
+                    <button type="button" className="si-secondary" onClick={() => void sendCode()} disabled={busy}>
+                      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                        <rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3 7 9 6 9-6" />
+                      </svg>
+                      {busy ? t("sending") : t("sendInstead")}
+                    </button>
+                  </div>
+                  {/* The email is not carried over in the URL; the reset page asks for it again. */}
                   <Link href="/forgot-password" className="si-link">{tp("forgot")}</Link>
-                )}
-              </form>
-            </>
-          ) : askPassword && !sent ? (
-            <form onSubmit={submitPassword} className="si-form">
-              <p className="si-eyebrow">{tp("eyebrow")}</p>
-              <h1 className="si-title">{tp("title")}</h1>
-              <p className="si-sub">{tp.rich("sub", { email, address: (c) => <span className="auth-email">{c}</span> })}</p>
-              <label className="si-label" htmlFor="sign-in-password">{tp("label")}</label>
-              <div className="si-password">
-                <input id="sign-in-password" className="si-input" type={showPassword ? "text" : "password"} required autoFocus
-                  autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
-                <button type="button" className="si-reveal" onClick={() => setShowPassword((v) => !v)}
-                  aria-pressed={showPassword} aria-controls="sign-in-password">
-                  {showPassword ? tp("hide") : tp("show")}
-                </button>
-              </div>
-              {siteKey && (
-                <Turnstile ref={passwordCaptcha} siteKey={siteKey} onToken={setPasswordCaptchaToken}
-                  onError={() => setError(t("captchaLoad"))} />
+                </form>
+              ) : (
+                <form onSubmit={signUp} className="si-form">
+                  <label className="si-label" htmlFor="sign-in-email">{t("emailLabel")}</label>
+                  <input id="sign-in-email" className="si-input" type="email" required autoFocus autoComplete="email" value={email}
+                    onChange={(e) => setEmail(e.target.value)} placeholder={t("emailPlaceholder")} />
+                  <label className="si-label" htmlFor="sign-up-password">{tp("create")}</label>
+                  {passwordInput("sign-up-password", password, setPassword, "new-password")}
+                  <p className="si-hint">{tp("hint", { min: PASSWORD_MIN })}</p>
+                  <label className="si-label" htmlFor="sign-up-confirm">{tp("confirm")}</label>
+                  {passwordInput("sign-up-confirm", confirm, setConfirm, "new-password")}
+                  {robotCheck}
+                  <button className="si-primary" type="submit" disabled={busy}>{busy ? t("sending") : tp("createAccount")}</button>
+                </form>
               )}
-              <button className="si-primary" type="submit" disabled={busy}>
-                {busy ? tp("checking") : tp("continue")}
-              </button>
-              <Link href={`/forgot-password`} className="si-link">{tp("forgot")}</Link>
-              <button type="button" className="si-link" onClick={() => { setAskPassword(false); setPassword(""); setError(null); }}>
-                {t("code.differentEmail")}
-              </button>
-            </form>
+            </>
           ) : (
             <div className="si-form">
               <p className="si-eyebrow">{t("code.eyebrow")}</p>
@@ -261,7 +279,7 @@ export default function AuthScreen({ mode, art, adminIntro }: { mode: AuthMode; 
           )}
           {error && <p className="error si-error" role="alert">{error}</p>}
 
-          {!sent && !askPassword && !admin && (
+          {!sent && !admin && (
             <p className="si-switch">
               {mode === "signin" ? (
                 <>{t.rich("switchToSignUp", { link: (c) => <Link href={`/sign-up${next}`} className="gold">{c}</Link> })}</>
