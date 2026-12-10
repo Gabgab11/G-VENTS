@@ -16,3 +16,30 @@ export function passwordProblem(password: string, confirm: string): "tooShort" |
   if (password !== confirm) return "mismatch";
   return null;
 }
+
+/** Message keys (account.page.password) for what gventz-api answered to a password change. */
+export type PasswordChangeProblem = "currentWrong" | "currentRequired" | "captcha" | "tooMany" | "tooShort" | "tooLong" | "failed";
+
+/**
+ * Maps the API's refusal to the message to show. gventz-api checks the current password itself
+ * (2026-12-10), so its codes are the truth: a wrong current password must read as one, never as a
+ * generic failure, and nothing here may turn a refusal into success.
+ */
+export function passwordChangeProblem(error: { status?: number; code?: string } | null): PasswordChangeProblem {
+  switch (error?.code) {
+    case "auth.current_password_wrong":
+      return "currentWrong";
+    case "auth.current_password_required":
+      return "currentRequired";
+    case "auth.captcha_failed":
+      return "captcha";
+    case "auth.busy":
+    case "rate_limit.exceeded":
+      return "tooMany";
+    case "account.password_too_short":
+      return "tooShort";
+    case "account.password_too_long":
+      return "tooLong";
+  }
+  return error?.status === 429 ? "tooMany" : "failed";
+}

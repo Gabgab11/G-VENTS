@@ -15,7 +15,7 @@ export interface paths {
         put?: never;
         /**
          * Set my password
-         * @description Sets the signed-in account's password (Change 9). The API sets it in Supabase Auth itself and records that it did, which is what lifts the auth.password_setup_required gate. Accounts made before passwords existed sign in with an email code and must call this before anything else works.
+         * @description Sets the signed-in account's password (Change 9). The API sets it in Supabase Auth itself and records that it did, which is what lifts the auth.password_setup_required gate. Accounts made before passwords existed sign in with an email code and must call this before anything else works. Replacing an existing password needs currentPassword, or a sign-in in the last 15 minutes by email code, reset link or Google.
          */
         post: operations["MeController_setPassword_v1"];
         delete?: never;
@@ -2459,6 +2459,10 @@ export interface components {
         SetPasswordDto: {
             /** @description At least 8 characters and at most 72 bytes (bcrypt only uses the first 72). 400 account.password_too_short / account.password_too_long. */
             password: string;
+            /** @description The current password. Needed to replace an existing password unless the session signed in within the last 15 minutes by email code, reset link or Google (403 auth.current_password_required). When sent it must be right (400 auth.current_password_wrong), and it counts against the sign-in attempt limits. */
+            currentPassword?: string;
+            /** @description Turnstile token for checking currentPassword, when the site uses a captcha (400 auth.captcha_failed). */
+            captchaToken?: string;
         };
         EmailPreferencesDto: {
             /** @description Hosts' announcements to their guests */
@@ -5566,8 +5570,22 @@ export interface operations {
                 };
                 content?: never;
             };
+            /** @description auth.current_password_wrong, auth.captcha_failed */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
             /** @description auth.required, auth.invalid_token, auth.token_expired or auth.anonymous_not_allowed */
             401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description auth.current_password_required: an existing password is replaced only with the current one or after a fresh sign-in. */
+            403: {
                 headers: {
                     [name: string]: unknown;
                 };
