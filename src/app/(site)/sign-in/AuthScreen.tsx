@@ -206,6 +206,13 @@ export default function AuthScreen({ mode, art, adminIntro }: { mode: AuthMode; 
                 <button className="si-primary" type="submit" disabled={busy}>
                   {busy ? t("sending") : t("send")}
                 </button>
+                {/* Also on the first step, not only after the password prompt: that prompt appears
+                    only for accounts that already have a password, so others could never find it.
+                    Same page and protections as below (captcha, same answer for every address), and
+                    the email is not carried over in the URL. Not on the staff screen (code only). */}
+                {mode === "signin" && !admin && (
+                  <Link href="/forgot-password" className="si-link">{tp("forgot")}</Link>
+                )}
               </form>
             </>
           ) : askPassword && !sent ? (
