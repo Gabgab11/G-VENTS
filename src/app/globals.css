@@ -270,7 +270,11 @@ input, select, textarea, button { max-width: 100%; min-width: 0; }
 .si-primary { width: 100%; padding: 15px; border-radius: var(--radius-lg); border: 0; background: linear-gradient(90deg, var(--color-accent), var(--color-danger)); color: var(--tone-ink); font: inherit; font-weight: 800; font-size: var(--text-body); cursor: pointer; margin-top: 6px; }
 .si-primary:disabled { opacity: .6; cursor: default; }
 /* "Email me a code instead": the second way in on log in, quieter than the primary button. */
-.si-secondary { width: 100%; padding: 14px; border-radius: var(--radius-lg); background: var(--surface); color: var(--text); border: 1px solid var(--line); font: inherit; font-weight: 700; font-size: var(--text-body); cursor: pointer; }
+/* Log in and "Email me a code" side by side; stacked on narrow screens. */
+.si-actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-2); align-items: stretch; margin-top: 6px; }
+.si-actions .si-primary { margin-top: 0; }
+@media (max-width: 380px) { .si-actions { grid-template-columns: 1fr; } }
+.si-secondary { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; padding: 14px; border-radius: var(--radius-lg); background: var(--surface); color: var(--text); border: 1px solid var(--line); font: inherit; font-weight: 700; font-size: var(--text-body); cursor: pointer; }
 .si-secondary:hover { border-color: var(--line-hi); background: var(--surface-hi); }
 .si-secondary:disabled { opacity: .6; cursor: default; }
 .si-hint { margin: 0; color: var(--muted); font-size: var(--text-body-sm); }
