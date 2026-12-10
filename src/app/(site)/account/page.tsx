@@ -14,6 +14,7 @@ import ProfileSection from "./ProfileSection";
 import PreferencesSection from "./PreferencesSection";
 import SecuritySection from "./SecuritySection";
 import SessionsSection from "./SessionsSection";
+import ChangePasswordSection from "./ChangePasswordSection";
 import DeleteAccountSection from "./DeleteAccountSection";
 import s from "./account.module.css";
 
@@ -56,6 +57,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         />
         <PreferencesSection language={lang} options={languages} email={emailPreferencesFrom(me.emailPreferences)} />
         <SecuritySection mfa={mfa} status={sp.security} formatDate={formatDate} />
+        <ChangePasswordSection passwordSet={me.passwordSet} />
         <SessionsSection failed={sp.sessions === "failed"} />
         <DeleteAccountSection failed={sp.delete === "failed"} />
       </main>

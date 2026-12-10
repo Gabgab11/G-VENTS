@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { pageFonts } from "@/app/fonts";
-import { sendEmailCode, startGoogleSignIn, verifyEmailCode } from "@/app/(site)/auth/actions";
+import { passwordRequired, sendEmailCode, startGoogleSignIn, verifyEmailCode, verifyPasswordAndSendCode } from "@/app/(site)/auth/actions";
 import type { AuthMode } from "@/lib/email-code";
 import { safeNextPath } from "@/lib/redirect";
 import BackLink from "@/components/BackLink";
@@ -29,9 +29,17 @@ import ColorModeToggle from "@/components/ColorModeToggle";
 export default function AuthScreen({ mode, art, adminIntro }: { mode: AuthMode; art: ReactNode; adminIntro?: ReactNode }) {
   const admin = adminIntro !== undefined;
   const t = useTranslations("auth.screen");
+  const tp = useTranslations("auth.password");
   const tr = useTranslations();
   const [email, setEmail] = useState("");
   const [sent, setSent] = useState(false);
+  // Change 9: sign-in is email, then password (only for accounts that have one), then the code.
+  const [askPassword, setAskPassword] = useState(false);
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  // A Turnstile token is good once, so the password check and the code each need their own.
+  const [passwordCaptchaToken, setPasswordCaptchaToken] = useState<string | null>(null);
+  const passwordCaptcha = useRef<TurnstileHandle>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [noAccount, setNoAccount] = useState(false);
@@ -81,6 +89,14 @@ export default function AuthScreen({ mode, art, adminIntro }: { mode: AuthMode; 
     setError(null);
     setNoAccount(false);
     if (siteKey && !captchaToken) return setError(t("captchaWait"));
+    // Change 9: log in asks for the password first when the account has one. Accounts made before
+    // passwords, Google accounts and the admin screen go straight to the code.
+    if (mode === "signin" && !admin && !askPassword) {
+      setBusy(true);
+      const { required } = await passwordRequired({ email }).catch(() => ({ required: false }));
+      setBusy(false);
+      if (required) return setAskPassword(true);
+    }
     setBusy(true);
     const result = await sendEmailCode({ email, mode: admin ? "signup" : mode, admin, captchaToken: siteKey ? captchaToken : null }).catch(
       () => ({ ok: false, reason: "failed", message: tr("shared.emailCode.sendFailed") }) as const,
@@ -93,6 +109,33 @@ export default function AuthScreen({ mode, art, adminIntro }: { mode: AuthMode; 
       if (result.reason === "no_account") return setNoAccount(true);
       return setError(result.message);
     }
+    setSent(true);
+  }
+
+  async function submitPassword(e: React.FormEvent) {
+    e.preventDefault();
+    setError(null);
+    // Both Supabase calls behind this are captcha-protected, so wait for the token.
+    if (siteKey && !passwordCaptchaToken) return setError(t("captchaWait"));
+    setBusy(true);
+    const result = await verifyPasswordAndSendCode({
+      email,
+      password,
+      mode,
+      captchaToken: siteKey ? passwordCaptchaToken : null,
+      codeCaptchaToken: siteKey ? captchaToken : null,
+    }).catch(
+      () => ({ ok: false, reason: "failed", message: tr("shared.emailCode.sendFailed") }) as const,
+    );
+    setBusy(false);
+    // Each token works once: get fresh ones for the next attempt.
+    passwordCaptcha.current?.reset();
+    setPasswordCaptchaToken(null);
+    captcha.current?.reset();
+    setCaptchaToken(null);
+    if (!result.ok) return setError(result.message);
+    // The password was right and the code is on its way; it is the code that signs them in.
+    setPassword("");
     setSent(true);
   }
 
@@ -121,7 +164,7 @@ export default function AuthScreen({ mode, art, adminIntro }: { mode: AuthMode; 
         </header>
 
         <div className="si-body">
-          {!sent ? (
+          {!sent && !askPassword ? (
             <>
               {admin ? adminIntro : (
               <>
@@ -165,6 +208,32 @@ export default function AuthScreen({ mode, art, adminIntro }: { mode: AuthMode; 
                 </button>
               </form>
             </>
+          ) : askPassword && !sent ? (
+            <form onSubmit={submitPassword} className="si-form">
+              <p className="si-eyebrow">{tp("eyebrow")}</p>
+              <h1 className="si-title">{tp("title")}</h1>
+              <p className="si-sub">{tp.rich("sub", { email, address: (c) => <span className="auth-email">{c}</span> })}</p>
+              <label className="si-label" htmlFor="sign-in-password">{tp("label")}</label>
+              <div className="si-password">
+                <input id="sign-in-password" className="si-input" type={showPassword ? "text" : "password"} required autoFocus
+                  autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />
+                <button type="button" className="si-reveal" onClick={() => setShowPassword((v) => !v)}
+                  aria-pressed={showPassword} aria-controls="sign-in-password">
+                  {showPassword ? tp("hide") : tp("show")}
+                </button>
+              </div>
+              {siteKey && (
+                <Turnstile ref={passwordCaptcha} siteKey={siteKey} onToken={setPasswordCaptchaToken}
+                  onError={() => setError(t("captchaLoad"))} />
+              )}
+              <button className="si-primary" type="submit" disabled={busy}>
+                {busy ? tp("checking") : tp("continue")}
+              </button>
+              <Link href={`/forgot-password`} className="si-link">{tp("forgot")}</Link>
+              <button type="button" className="si-link" onClick={() => { setAskPassword(false); setPassword(""); setError(null); }}>
+                {t("code.differentEmail")}
+              </button>
+            </form>
           ) : (
             <div className="si-form">
               <p className="si-eyebrow">{t("code.eyebrow")}</p>
@@ -185,7 +254,7 @@ export default function AuthScreen({ mode, art, adminIntro }: { mode: AuthMode; 
           )}
           {error && <p className="error si-error" role="alert">{error}</p>}
 
-          {!sent && !admin && (
+          {!sent && !askPassword && !admin && (
             <p className="si-switch">
               {mode === "signin" ? (
                 <>{t.rich("switchToSignUp", { link: (c) => <Link href={`/sign-up${next}`} className="gold">{c}</Link> })}</>

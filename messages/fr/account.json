@@ -270,6 +270,30 @@
       "button": "Delete my account",
       "deleting": "Deleting…",
       "failed": "We could not delete your account. Please try again."
+    },
+    "password": {
+      "title": "Password",
+      "intro": "You sign in with this password and the code we email you. Changing it needs your current one.",
+      "introNone": "Set a password for your account. You'll use it with the code we email you each time you sign in.",
+      "currentLabel": "Current password",
+      "newLabel": "New password",
+      "confirmLabel": "Confirm new password",
+      "hint": "At least {min} characters.",
+      "show": "Show passwords",
+      "hide": "Hide passwords",
+      "save": "Change password",
+      "saving": "Saving…",
+      "saved": "Your password has been changed.",
+      "currentRequired": "Enter your current password.",
+      "currentWrong": "That current password isn't right.",
+      "sameAsCurrent": "Choose a password different from your current one.",
+      "tooShort": "Use at least {min} characters.",
+      "tooLong": "That password is too long. Please choose a shorter one.",
+      "mismatch": "Both passwords must match.",
+      "tooMany": "Too many attempts. Please wait a minute and try again.",
+      "captcha": "The robot check didn't pass. Please try again.",
+      "captchaWait": "Just a moment — finishing the robot check.",
+      "failed": "We couldn't change your password. Please try again."
     }
   }
 }
