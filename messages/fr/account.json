@@ -245,7 +245,7 @@
     },
     "security": {
       "title": "Connexion et sécurité",
-      "intro": "Vous vous connectez avec un code envoyé à votre adresse e-mail : aucun mot de passe à retenir. Ajoutez une clé d'accès ou une application d'authentification comme deuxième étape pour plus de protection.",
+      "intro": "Connectez-vous avec votre mot de passe, un code envoyé par e-mail ou Google. Ajoutez une clé d'accès ou une application d'authentification comme deuxième étape pour plus de protection.",
       "confirmHint": "Confirmez votre identité avec l'une de vos méthodes pour les gérer."
     },
     "sessions": {

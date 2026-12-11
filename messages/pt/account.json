@@ -245,7 +245,7 @@
     },
     "security": {
       "title": "Login e segurança",
-      "intro": "Você entra com um código enviado para o seu e-mail, então não há senha para lembrar. Adicione uma chave de acesso ou um aplicativo autenticador como segunda etapa para mais proteção.",
+      "intro": "Entre com sua senha, um código enviado ao seu e-mail ou o Google. Adicione uma chave de acesso ou um app autenticador como segunda etapa para mais proteção.",
       "confirmHint": "Confirme que é você com um dos seus métodos para gerenciá-los."
     },
     "sessions": {
