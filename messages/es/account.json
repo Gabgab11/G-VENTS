@@ -245,7 +245,7 @@
     },
     "security": {
       "title": "Inicio de sesión y seguridad",
-      "intro": "Inicia sesión con un código que se envía a su correo, así que no hay contraseña que recordar. Añada una llave de acceso o una aplicación de autenticación como segundo paso para mayor protección.",
+      "intro": "Inicia sesión con tu contraseña, un código enviado a tu correo o Google. Añade una llave de acceso o una app de autenticación como segundo paso para más protección.",
       "confirmHint": "Confirme que es usted con uno de sus métodos para gestionarlos."
     },
     "sessions": {
