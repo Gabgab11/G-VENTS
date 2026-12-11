@@ -60,3 +60,23 @@ test('a newly required request body is reported', () => {
   deployed.paths['/v1/tickets/{code}/email'].post.requestBody = { required: true, content: {} };
   assert.deepEqual(compare(contract(), deployed).problems, ['POST /v1/tickets/{code}/email: now requires a request body']);
 });
+
+// Audit 2026-12-11 (P2): the release that sent currentPassword before production accepted it.
+test('a request-body field the deployed API does not know is reported', () => {
+  const withFields = (fields) => {
+    const c = contract();
+    c.paths['/v1/me/password'] = {
+      post: { requestBody: { required: true, content: { 'application/json': { schema: { $ref: '#/components/schemas/SetPassword' } } } }, responses: { 204: {} } },
+    };
+    c.components.schemas.SetPassword = { type: 'object', required: ['password'], properties: Object.fromEntries(fields.map((f) => [f, { type: 'string' }])) };
+    return c;
+  };
+  const pinned = withFields(['password', 'currentPassword', 'captchaToken']);
+  const deployed = withFields(['password']);
+  assert.deepEqual(compare(pinned, deployed).problems, [
+    'POST /v1/me/password: request body field "currentPassword" is unknown to the deployed API',
+    'POST /v1/me/password: request body field "captchaToken" is unknown to the deployed API',
+  ]);
+  // The other way round (the API knows more fields than the website) is fine.
+  assert.deepEqual(compare(deployed, pinned).problems, []);
+});

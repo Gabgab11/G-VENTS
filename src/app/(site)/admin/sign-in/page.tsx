@@ -9,13 +9,16 @@ export const metadata: Metadata = { title: "G-ventZ admin", robots: { index: fal
 
 // The admin dashboard's own sign-in (gventz.com/admin/sign-in), in the same style as the public
 // one. It sits outside the (portal) group so the dashboard layout, which sends signed-out visitors
-// here, doesn't wrap it. Someone already signed in goes straight on. Who gets into the dashboard
+// here, doesn't wrap it. Someone already signed in goes straight on, unless the API asked for a
+// code sign-in (reason=code). Who gets into the dashboard
 // is still decided by the API: the staff list (public.platform_staff) and two-step sign-in.
-export default async function AdminSignInPage({ searchParams }: { searchParams: Promise<{ next?: string | string[] }> }) {
+export default async function AdminSignInPage({ searchParams }: { searchParams: Promise<{ next?: string | string[]; reason?: string | string[] }> }) {
   const sp = await searchParams;
   const supabase = await createSupabaseServerClient();
   const { data: { user } } = await supabase.auth.getUser();
-  if (user) {
+  // reason=code: the API refused this session because it was made with a password (audit
+  // 2026-12-11, S6). Show the form instead of bouncing back, so they can sign in with the code.
+  if (user && sp.reason !== "code") {
     const next = safeNextPath(typeof sp.next === "string" ? sp.next : null, "/admin");
     redirect(next === "/admin" || next.startsWith("/admin/") || next.startsWith("/admin?") ? next : "/admin");
   }

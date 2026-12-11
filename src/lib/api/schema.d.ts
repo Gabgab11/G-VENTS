@@ -15,7 +15,7 @@ export interface paths {
         put?: never;
         /**
          * Set my password
-         * @description Sets the signed-in account's password (Change 9). The API sets it in Supabase Auth itself and records that it did, which is what lifts the auth.password_setup_required gate. Accounts made before passwords existed sign in with an email code and must call this before anything else works. Replacing an existing password needs currentPassword, or a sign-in in the last 15 minutes by email code, reset link or Google.
+         * @description Sets the signed-in account's password (Change 9). The API sets it in Supabase Auth itself and records that it did, which is what lifts the auth.password_setup_required gate. Accounts made before passwords existed sign in with an email code and must call this before anything else works. Replacing an existing password needs currentPassword, or a sign-in in the last 15 minutes by email code, reset link or Google; a first password needs such a recent sign-in. Passwords found in known breaches are refused. Each change is audited and signs out the account's other sessions.
          */
         post: operations["MeController_setPassword_v1"];
         delete?: never;
@@ -50,26 +50,6 @@ export interface paths {
          * @description Changes only the fields sent: name (2-100), country, dashboard theme, language (en, es, fr, de, zh-Hans, pt, ar; null clears it), phone (E.164), gender, avatarPath (from the profile-images upload, kind avatar; null removes it) and email preferences (only the switches sent).
          */
         patch: operations["MeController_updateMe_v1"];
-        trace?: never;
-    };
-    "/v1/auth/password-required": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Does this address sign in with a password?
-         * @description For the sign-in screen (Change 9). True only when an account with that address has set a password. An unknown address, an account made before passwords existed, and a Google account all answer false, so this never reveals whether an account exists.
-         */
-        post: operations["AuthController_passwordRequired_v1"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
         trace?: never;
     };
     "/v1/auth/password-attempt": {
@@ -2565,14 +2545,6 @@ export interface components {
              * @example delete my account
              */
             confirmation: string;
-        };
-        PasswordRequiredDto: {
-            /** @example ada@example.com */
-            email: string;
-        };
-        PasswordRequiredResponse: {
-            /** @description The address signs in with a password. False for unknown addresses too, so this never reveals whether an account exists. */
-            required: boolean;
         };
         PasswordAttemptDto: {
             /** @example ada@example.com */
@@ -5584,14 +5556,14 @@ export interface operations {
                 };
                 content?: never;
             };
-            /** @description auth.current_password_required: an existing password is replaced only with the current one or after a fresh sign-in. */
+            /** @description auth.current_password_required: an existing password is replaced only with the current one or after a fresh sign-in. auth.recent_sign_in_required: a first password needs a sign-in in the last 15 minutes by email code, Google or reset link. */
             403: {
                 headers: {
                     [name: string]: unknown;
                 };
                 content?: never;
             };
-            /** @description account.password_too_short, account.password_too_long */
+            /** @description account.password_too_short, account.password_too_long, account.password_breached */
             422: {
                 headers: {
                     [name: string]: unknown;
@@ -5692,36 +5664,6 @@ export interface operations {
             };
             /** @description auth.required, auth.invalid_token, auth.token_expired or auth.anonymous_not_allowed */
             401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-        };
-    };
-    AuthController_passwordRequired_v1: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["PasswordRequiredDto"];
-            };
-        };
-        responses: {
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["PasswordRequiredResponse"];
-                };
-            };
-            /** @description rate_limit.exceeded */
-            429: {
                 headers: {
                     [name: string]: unknown;
                 };

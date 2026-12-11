@@ -41,7 +41,6 @@ export default function AuthScreen({ mode, art, adminIntro }: { mode: AuthMode; 
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [noAccount, setNoAccount] = useState(false);
   const [next, setNext] = useState("");
   // Bot protection (FR-1.7): with a site key set, a code is only requested with a Turnstile token.
   const siteKey = env.turnstileSiteKey;
@@ -51,6 +50,8 @@ export default function AuthScreen({ mode, art, adminIntro }: { mode: AuthMode; 
   const [fromCreate, setFromCreate] = useState(false);
   // Sent here by the idle sign-out (src/components/IdleSignOut.tsx): say why.
   const [signedOutIdle, setSignedOutIdle] = useState(false);
+  // Sent back by the admin dashboard: staff sign in there with the emailed code, not a password.
+  const [codeRequired, setCodeRequired] = useState(false);
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
     setFromCreate(["/events/new", "/host/events/new"].includes(params.get("next") ?? ""));
@@ -58,6 +59,7 @@ export default function AuthScreen({ mode, art, adminIntro }: { mode: AuthMode; 
     setNext(n ? `?next=${encodeURIComponent(safeNextPath(n, "/my-tickets"))}` : "");
     if (params.get("error") === "google") setError(t("googleDidntFinish"));
     setSignedOutIdle(params.get("reason") === "idle");
+    setCodeRequired(params.get("reason") === "code");
   }, [t]);
 
   function nextPath() {
@@ -100,16 +102,12 @@ export default function AuthScreen({ mode, art, adminIntro }: { mode: AuthMode; 
   async function sendCode(e?: React.FormEvent) {
     e?.preventDefault();
     setError(null);
-    setNoAccount(false);
     if (siteKey && !captchaToken) return setError(t("captchaWait"));
     setBusy(true);
     const result = await sendEmailCode({ email, mode: admin ? "signup" : "signin", admin, captchaToken: siteKey ? captchaToken : null }).catch(failed);
     setBusy(false);
     freshCaptcha();
-    if (!result.ok) {
-      if (result.reason === "no_account") return setNoAccount(true);
-      return setError(result.message);
-    }
+    if (!result.ok) return setError(result.message);
     setPassword("");
     setSent(true);
   }
@@ -118,7 +116,6 @@ export default function AuthScreen({ mode, art, adminIntro }: { mode: AuthMode; 
   async function logIn(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
-    setNoAccount(false);
     if (siteKey && !captchaToken) return setError(t("captchaWait"));
     setBusy(true);
     const result = await signInWithPassword({ email, password, captchaToken: siteKey ? captchaToken : null }).catch(failed);
@@ -202,6 +199,7 @@ export default function AuthScreen({ mode, art, adminIntro }: { mode: AuthMode; 
               </>
               )}
               {signedOutIdle && <p className="muted" role="status">{t("signedOutIdle", { minutes: IDLE_LIMIT_MS / 60_000 })}</p>}
+              {codeRequired && admin && <p className="muted" role="status">{t("adminCodeRequired")}</p>}
 
               {!admin && (<>
               <button type="button" className="si-google" onClick={continueWithGoogle} disabled={busy}>
@@ -263,20 +261,22 @@ export default function AuthScreen({ mode, art, adminIntro }: { mode: AuthMode; 
             <div className="si-form">
               <p className="si-eyebrow">{t("code.eyebrow")}</p>
               <h1 className="si-title">{t("code.title")}</h1>
-              <p className="si-sub">{t.rich("code.sub", { email, address: (c) => <span className="auth-email">{c}</span> })}</p>
+              <p className="si-sub">{t.rich(mode === "signin" && !admin ? "code.subSignin" : "code.sub", { email, address: (c) => <span className="auth-email">{c}</span> })}</p>
               <OtpInput length={6} onComplete={verifyCode} />
               {busy && <p className="muted" role="status">{t("code.checking")}</p>}
               <button type="button" className="si-link" onClick={() => { setSent(false); setError(null); }}>
                 {t("code.differentEmail")}
               </button>
+              {/* Log in by code answers the same for every address (no account is revealed), so a
+                  mistyped address or a new visitor gets a next step here instead of a dead end. */}
+              {mode === "signin" && !admin && (
+                <p className="muted si-hint">
+                  {t.rich("code.noCode", { link: (c) => <Link href={`/sign-up${next}`} className="gold">{c}</Link> })}
+                </p>
+              )}
             </div>
           )}
 
-          {noAccount && (
-            <p className="error si-error" role="alert">
-              {t.rich("noAccount", { email: email.trim(), link: (c) => <Link href={`/sign-up${next}`} className="gold">{c}</Link> })}
-            </p>
-          )}
           {error && <p className="error si-error" role="alert">{error}</p>}
 
           {!sent && !admin && (

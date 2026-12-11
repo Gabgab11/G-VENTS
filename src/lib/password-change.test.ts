@@ -7,6 +7,11 @@ describe("passwordChangeProblem: what gventz-api said about a password change", 
     expect(passwordChangeProblem({ status: 403, code: "auth.current_password_required" })).toBe("currentRequired");
   });
 
+  it("names a first password that needs a fresh sign-in, and a breached password (audit 2026-12-11)", () => {
+    expect(passwordChangeProblem({ status: 403, code: "auth.recent_sign_in_required" })).toBe("recentSignIn");
+    expect(passwordChangeProblem({ status: 422, code: "account.password_breached" })).toBe("breached");
+  });
+
   it("names the captcha, the limits and the length rules", () => {
     expect(passwordChangeProblem({ status: 400, code: "auth.captcha_failed" })).toBe("captcha");
     expect(passwordChangeProblem({ status: 429, code: "rate_limit.exceeded" })).toBe("tooMany");

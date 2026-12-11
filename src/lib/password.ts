@@ -18,7 +18,7 @@ export function passwordProblem(password: string, confirm: string): "tooShort" |
 }
 
 /** Message keys (account.page.password) for what gventz-api answered to a password change. */
-export type PasswordChangeProblem = "currentWrong" | "currentRequired" | "captcha" | "tooMany" | "tooShort" | "tooLong" | "failed";
+export type PasswordChangeProblem = "currentWrong" | "currentRequired" | "recentSignIn" | "breached" | "captcha" | "tooMany" | "tooShort" | "tooLong" | "failed";
 
 /**
  * Maps the API's refusal to the message to show. gventz-api checks the current password itself
@@ -31,6 +31,11 @@ export function passwordChangeProblem(error: { status?: number; code?: string } 
       return "currentWrong";
     case "auth.current_password_required":
       return "currentRequired";
+    // A first password needs a fresh sign-in (gventz-api, audit 2026-12-11).
+    case "auth.recent_sign_in_required":
+      return "recentSignIn";
+    case "account.password_breached":
+      return "breached";
     case "auth.captcha_failed":
       return "captcha";
     case "auth.busy":

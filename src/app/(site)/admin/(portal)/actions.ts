@@ -20,6 +20,7 @@ async function run(path: string, work: () => Promise<unknown>, ok: string): Prom
     await work();
   } catch (error) {
     if (error instanceof ApiError && error.code === "auth.mfa_required") redirect(`/host/settings/security?next=${encodeURIComponent(path)}`);
+    if (error instanceof ApiError && error.code === "staff.code_sign_in_required") redirect(`/admin/sign-in?next=${encodeURIComponent(path)}&reason=code`);
     back(path, `err=${encodeURIComponent(apiMessage(error, "That didn't work. Please try again."))}`);
   }
   back(path, `ok=${encodeURIComponent(ok)}`);

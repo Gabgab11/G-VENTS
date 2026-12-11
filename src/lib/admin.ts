@@ -24,6 +24,8 @@ export async function adminCall<T>(work: () => Promise<T>, returnTo: string): Pr
         notFound();
       }
       if (error.code === "auth.mfa_required") redirect(`/host/settings/security?next=${encodeURIComponent(returnTo)}`);
+      // Staff reach the dashboard with the emailed code, not a password (gventz-api, audit 2026-12-11).
+      if (error.code === "staff.code_sign_in_required") redirect(`/admin/sign-in?next=${encodeURIComponent(returnTo)}&reason=code`);
       if (error.status === 401) redirect(signInPath(returnTo));
     }
     throw error;
