@@ -245,7 +245,7 @@
     },
     "security": {
       "title": "Sign-in & security",
-      "intro": "You sign in with a code sent to your email, so there is no password to remember. Add a passkey or an authenticator app as a second step for extra protection.",
+      "intro": "Sign in with your password, a code sent to your email, or Google. Add a passkey or an authenticator app as a second step for extra protection.",
       "confirmHint": "Confirm it's you with one of your methods to manage them."
     },
     "sessions": {
