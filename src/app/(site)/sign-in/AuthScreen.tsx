@@ -267,6 +267,13 @@ export default function AuthScreen({ mode, art, adminIntro }: { mode: AuthMode; 
               <button type="button" className="si-link" onClick={() => { setSent(false); setError(null); }}>
                 {t("code.differentEmail")}
               </button>
+              {/* Log in by code answers the same for every address (no account is revealed), so a
+                  mistyped address or a new visitor gets a next step here instead of a dead end. */}
+              {mode === "signin" && !admin && (
+                <p className="muted si-hint">
+                  {t.rich("code.noCode", { link: (c) => <Link href={`/sign-up${next}`} className="gold">{c}</Link> })}
+                </p>
+              )}
             </div>
           )}
 
