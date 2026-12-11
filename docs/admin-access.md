@@ -14,7 +14,7 @@ The admin dashboard has its own sign-in page, `/admin/sign-in` (`src/app/(site)/
 - it always returns to the admin area;
 - it creates the account on first sign-in, so a newly added staff address can sign in straight away.
 
-Opening any admin page while signed out goes to `/admin/sign-in?next=<that page>` (`signInPath` in `src/lib/redirect.ts`). Idle sign-out on an admin page lands there too. Someone already signed in who opens `/admin/sign-in` goes straight on to the dashboard.
+Opening any admin page while signed out goes to `/admin/sign-in?next=<that page>` (`signInPath` in `src/lib/redirect.ts`). Idle sign-out on an admin page lands there too. Someone already signed in who opens `/admin/sign-in` goes straight on to the dashboard. The one exception: staff who signed in with a **password** are refused by the API (403 `staff.code_sign_in_required`, since 2026-12-11) and sent to `/admin/sign-in?reason=code`, which shows the code form instead of bouncing back. The dashboard is reached with the emailed code only, enforced by the API, not just this page.
 
 The sign-in page lets anyone in only as far as being signed in. Seeing the dashboard still takes the staff list and two-step sign-in below.
 

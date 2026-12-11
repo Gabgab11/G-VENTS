@@ -135,6 +135,9 @@ left alone.
 To keep a human check on production, protect `main` with a ruleset: pull request required,
 1 approval, required checks `ci / verify` and `ci / migrations`. **Not set on 2026-11-28** (no branch
 protection or ruleset on `main`); the repository is public, so rulesets are available on the free plan.
+**Still not set on 2026-12-11**: the system audit of that day rates this High and recommends the
+ruleset on `main` and `staging` (owner action; the audit report is kept in the private gventz-api
+repository, `docs/audits/2026-12-11-system-audit.md`).
 
 **There is no hotfix path.** `main` only takes the `staging` → `main` pull request: `tested-on-staging.sh`
 refuses any tree that hasn't deployed and smoke-tested on staging, so a fix branch straight into `main`
@@ -146,7 +149,9 @@ Repository secrets are readable by **any workflow run that a collaborator with w
 triggers**, on any branch. Someone with write access could push a branch with a new workflow that
 reads `PRODUCTION_*`, without touching `main`. GitHub only protects secrets from **fork pull
 requests** (they get no secrets) and from people without write access. Environment secrets plus
-deployment-branch rules would close that gap; they were declined for now.
+deployment-branch rules would close that gap; they were declined for now. The 2026-12-11 audit recommends revisiting
+that: moving `PRODUCTION_*`, the Supabase and the Cloudflare secrets into a `production` environment
+with required reviewers (this would also mean changing the CI test that forbids environments).
 
 What limits the risk here:
 - **Staging jobs never map production secrets**, and production jobs never read staging ones.

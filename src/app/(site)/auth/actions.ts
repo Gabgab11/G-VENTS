@@ -60,7 +60,11 @@ export async function sendEmailCode(input: { email: unknown; mode: unknown; capt
 
   // Log in by code works for every account, with or without a password (2026-12-10: password,
   // emailed code and Google are three equal ways in). Sign up goes through startSignUp instead.
-  return deliverCode(email, mode, captchaToken);
+  const result = await deliverCode(email, mode, captchaToken);
+  // Never say whether an address has an account (audit 2026-12-11, S4): an unknown address gets the
+  // same answer as a known one, and the screen says "if there's an account, we sent a code".
+  if (!result.ok && result.reason === "no_account" && mode === "signin") return { ok: true };
+  return result;
 }
 
 /** Sends the 6-digit code. Only reached once anything the account needs first has been given. */
@@ -135,6 +139,8 @@ export async function setPassword(input: { password: unknown; confirm: unknown }
     if (error instanceof ApiError && error.status === 401) return { ok: false, message: t("signedOut") };
     // An existing password is replaced only right after a reset link or emailed code (gventz-api).
     if (error instanceof ApiError && error.code === "auth.current_password_required") return { ok: false, message: t("proofNeeded") };
+    if (error instanceof ApiError && error.code === "auth.recent_sign_in_required") return { ok: false, message: t("proofNeeded") };
+    if (error instanceof ApiError && error.code === "account.password_breached") return { ok: false, message: t("breached") };
     if (error instanceof ApiError && error.code === "account.password_too_short") return { ok: false, message: t("tooShort", { min: PASSWORD_MIN }) };
     if (error instanceof ApiError && error.code === "account.password_too_long") return { ok: false, message: t("tooLong") };
     if (!(error instanceof ApiError)) console.error("[auth] set password", error);
@@ -144,16 +150,19 @@ export async function setPassword(input: { password: unknown; confirm: unknown }
   return { ok: true };
 }
 
-/** Counts a password attempt with gventz-api (per address and per client IP). False when over the limit. */
-async function withinPasswordLimits(email: string): Promise<boolean> {
+/**
+ * Counts a password attempt with gventz-api (per address and per client IP). Fails closed (audit
+ * 2026-12-11, S8): if the attempt can't be counted, the password isn't checked, so guessing is never
+ * unlimited. Code and Google sign-in don't go through this and keep working.
+ */
+async function passwordAttemptAllowed(email: string): Promise<"ok" | "rate_limited" | "unavailable"> {
   try {
     await (await api({ anonymous: true })).POST("/v1/auth/password-attempt", { body: { email } });
-    return true;
+    return "ok";
   } catch (error) {
-    if (error instanceof ApiError && error.status === 429) return false;
-    // The limiter being unreachable must not stop people signing in; Supabase still limits too.
-    if (!(error instanceof ApiError)) console.error("[auth] password attempt limit", error);
-    return true;
+    if (error instanceof ApiError && error.status === 429) return "rate_limited";
+    console.error(`[auth] password attempt limit unavailable: ${error instanceof ApiError ? error.status : "network"}`);
+    return "unavailable";
   }
 }
 
@@ -161,9 +170,9 @@ const tokenOf = (v: unknown) => (typeof v === "string" && v && v.length <= 4096 
 
 /**
  * Log in with email and password (2026-12-10). The session cookie is set here, through the server
- * client: the browser never talks to Supabase. Each attempt is counted by gventz-api first, and
- * Supabase checks the captcha. A wrong password and an unknown address get the same answer, so this
- * never tells anyone which addresses have accounts.
+ * client: the browser never talks to Supabase. Each attempt is counted by gventz-api first (and not
+ * made if it can't be counted), and Supabase checks the captcha. A wrong password and an unknown
+ * address get the same answer, so this never tells anyone which addresses have accounts.
  */
 export async function signInWithPassword(input: { email: unknown; password: unknown; captchaToken?: unknown }): Promise<SendCodeResult> {
   const email = normalizeEmail(input.email);
@@ -171,7 +180,9 @@ export async function signInWithPassword(input: { email: unknown; password: unkn
   const t = await getTranslations();
   if (!email) return { ok: false, reason: "invalid", message: t(sendFailureReasonKey("invalid")) };
   if (!password) return { ok: false, reason: "invalid", message: t("auth.password.required") };
-  if (!(await withinPasswordLimits(email))) return { ok: false, reason: "rate_limited", message: t(sendFailureReasonKey("rate_limited")) };
+  const allowed = await passwordAttemptAllowed(email);
+  if (allowed === "rate_limited") return { ok: false, reason: "rate_limited", message: t(sendFailureReasonKey("rate_limited")) };
+  if (allowed === "unavailable") return { ok: false, reason: "failed", message: t("auth.password.unavailable") };
 
   const captchaToken = tokenOf(input.captchaToken);
   const supabase = await createSupabaseServerClient();

@@ -295,7 +295,9 @@
       "captchaWait": "Just a moment — finishing the robot check.",
       "failed": "We couldn't change your password. Please try again.",
       "add": "Add password",
-      "added": "Your password has been added."
+      "added": "Your password has been added.",
+      "breached": "This password has appeared in a data breach. Please choose a different one.",
+      "recentSignIn": "For your security, sign out and sign in again with a code or Google, then add your password within 15 minutes."
     }
   }
 }

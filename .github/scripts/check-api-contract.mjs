@@ -5,8 +5,9 @@
 //
 // Both arguments are a file path or an http(s) URL. Fails (exit 1) on what would break the
 // website: an operation it may call is missing, the API now requires a parameter or request-body
-// field the website doesn't send, or a success status the website handles was removed. Additions
-// are fine: the API may be ahead of the website, never behind it.
+// field the website doesn't send, a request-body field the website may send is unknown to the
+// deployed API (it refuses unknown fields with 400: forbidNonWhitelisted), or a success status the
+// website handles was removed. Additions are fine: the API may be ahead of the website, never behind it.
 import { readFile } from 'node:fs/promises';
 
 const METHODS = ['get', 'put', 'post', 'delete', 'patch', 'head', 'options'];
@@ -48,7 +49,7 @@ function requiredParams(doc, { item, op }) {
 function requiredBodyFields(doc, { op }) {
   const body = resolve(doc, op.requestBody);
   const schema = resolve(doc, body.content?.['application/json']?.schema);
-  return { required: Boolean(body.required), fields: new Set(schema.required ?? []) };
+  return { required: Boolean(body.required), fields: new Set(schema.required ?? []), known: new Set(Object.keys(schema.properties ?? {})) };
 }
 
 const successStatuses = ({ op }) => Object.keys(op.responses ?? {}).filter((s) => /^2/.test(s));
@@ -72,6 +73,13 @@ export function compare(pinned, deployed) {
     if (haveBody.required && !wantBody.required && !want.op.requestBody) problems.push(`${name}: now requires a request body`);
     for (const field of haveBody.fields) {
       if (!wantBody.fields.has(field)) problems.push(`${name}: request body now requires "${field}"`);
+    }
+    // Audit 2026-12-11 (P2): a field the website may send but the deployed API doesn't know is refused
+    // (400), e.g. currentPassword on POST /v1/me/password before the API that accepts it is live.
+    if (haveBody.known.size > 0) {
+      for (const field of wantBody.known) {
+        if (!haveBody.known.has(field)) problems.push(`${name}: request body field "${field}" is unknown to the deployed API`);
+      }
     }
     const statuses = new Set(successStatuses(have));
     for (const status of successStatuses(want)) {
