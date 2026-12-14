@@ -140,7 +140,9 @@
     "mapsLink": "Google Maps link (optional)",
     "mapsError": "{hint} Or leave it empty.",
     "mapsHelpWithMap": "Not needed if the map above shows the right place. Add one to send guests to an exact entrance or pin.",
-    "mapsHelp": "In Google Maps, open the venue, tap Share and copy the link. Guests use it for directions."
+    "mapsHelp": "In Google Maps, open the venue, tap Share and copy the link. Guests use it for directions.",
+    "showMap": "Show map",
+    "mapNote": "The map comes from Google Maps. Google may set its own cookies once you show it."
   },
   "venue": {
     "label": "Location / venue address",

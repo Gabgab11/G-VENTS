@@ -51,8 +51,10 @@ export function directionsUrl(location: Location): string | null {
 export type VenueMapLabels = {
   /** "Open in Google Maps" */
   open: string;
-  /** Unused since the map shows by default; optional so callers can drop it. */
-  show?: string;
+  /** "Show map": the embed loads only after this is pressed (click-to-load, no Google cookies before) */
+  show: string;
+  /** The line under the button saying the map comes from Google, e.g. "Loads Google Maps, which may set cookies." */
+  mapNote: string;
   /** The embed's title, e.g. "Map of {place}" */
   mapTitle: string;
   /** The static image's alt text */
@@ -75,7 +77,7 @@ export default function VenueMap({ location, title, subtitle, labels }: { locati
           {subtitle && <div className="ev-fact-sub">{subtitle}</div>}
         </div>
       </div>
-      <ShowMap src={embed} title={labels.mapTitle} openLabel={labels.open} directions={directions} />
+      <ShowMap src={embed} title={labels.mapTitle} showLabel={labels.show} note={labels.mapNote} openLabel={labels.open} directions={directions} />
     </div>
   );
 }

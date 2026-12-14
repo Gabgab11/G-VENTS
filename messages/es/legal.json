@@ -168,7 +168,19 @@
         "title": "Servicios de terceros"
       },
       "cookiesAndLocalStorage": {
-        "title": "Cookies y almacenamiento local"
+        "title": "Cookies y almacenamiento local",
+        "p1": "Solo usamos las cookies y el almacenamiento del navegador que el sitio necesita para funcionar y recordar tu configuración. No usamos cookies de publicidad ni de analítica, y no te rastreamos en otros sitios.",
+        "p2": "Esto es todo lo que G-ventZ guarda en tu navegador o carga desde otras empresas:",
+        "b1": "Cookies de inicio de sesión (nombres que empiezan por \"sb-\"): mantienen tu sesión iniciada. Se crean solo cuando inicias sesión, se eliminan cuando la cierras y los scripts de la página no pueden leerlas. Son estrictamente necesarias.",
+        "b2": "Preferencia de visualización (almacenamiento del navegador): recuerda si elegiste el tema claro u oscuro.",
+        "b3": "Sugerencia de idioma (almacenamiento del navegador): recuerda que cerraste la sugerencia de cambiar de idioma, para que no vuelva a aparecer.",
+        "b4": "Preferencias de organizador (almacenamiento del navegador, solo organizadores): recuerdan que cerraste el aviso del perfil y si fijaste el menú de organizador.",
+        "b5": "Animación de la página de inicio (almacenamiento de sesión): se borra al cerrar la pestaña.",
+        "b6": "Google Maps: las páginas de eventos y el formulario de eventos cargan un mapa solo cuando pulsas \"Mostrar mapa\". Entonces Google recibe tu dirección IP y puede guardar sus propias cookies, según su política de privacidad. \"Abrir en Google Maps\" te lleva al sitio de Google.",
+        "b7": "Cloudflare Turnstile: el inicio de sesión con código, el restablecimiento y el cambio de contraseña y el formulario de contacto hacen una comprobación de Cloudflare que distingue a las personas del tráfico automatizado. Para ello, Cloudflare procesa información técnica de tu navegador, según su propia política de privacidad.",
+        "b8": "Pagos: si compras una entrada de pago, pagas en la página de nuestro proveedor de pagos, que usa sus propias cookies según su propia política.",
+        "a1": "El almacenamiento del navegador se queda en tu dispositivo; no lo recibimos. Como solo usamos cookies y preferencias necesarias, no mostramos un aviso de cookies. Puedes borrar las cookies y los datos del sitio en la configuración de tu navegador en cualquier momento: se cerrará tu sesión y tus preferencias se restablecerán.",
+        "a2": "Si algún día añadimos cookies de analítica o de publicidad, primero te pediremos tu consentimiento y actualizaremos esta sección."
       },
       "dataRetention": {
         "title": "Conservación de datos"

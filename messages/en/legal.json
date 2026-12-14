@@ -168,7 +168,19 @@
         "title": "Third-Party Services"
       },
       "cookiesAndLocalStorage": {
-        "title": "Cookies and Local Storage"
+        "title": "Cookies and Local Storage",
+        "p1": "We use only the cookies and browser storage the site needs to work and to remember your settings. We don't use advertising or analytics cookies, and we don't track you on other sites.",
+        "p2": "This is everything G-ventZ stores in your browser or loads from other companies:",
+        "b1": "Sign-in cookies (names starting with \"sb-\"): keep you signed in. They are set only when you sign in, are removed when you sign out, and can't be read by scripts on the page. They are strictly necessary.",
+        "b2": "Display setting (browser storage): remembers whether you chose the light or dark theme.",
+        "b3": "Language suggestion (browser storage): remembers that you closed the suggestion to switch language, so it doesn't appear again.",
+        "b4": "Host settings (browser storage, hosts only): remember that you closed the profile banner and whether you pinned the host menu.",
+        "b5": "Home page animation (session storage): cleared when you close the tab.",
+        "b6": "Google Maps: event pages and the event form load a map only when you press \"Show map\". Google then receives your IP address and may set its own cookies, under Google's privacy policy. \"Open in Google Maps\" takes you to Google's own site.",
+        "b7": "Cloudflare Turnstile: sign-in by code, password reset, password change and the contact form run a Cloudflare check that tells people from automated traffic. Cloudflare processes technical information about your browser for this, under its own privacy policy.",
+        "b8": "Payments: if you buy a paid ticket, you pay on our payment provider's own page, which uses its own cookies under that provider's policy.",
+        "a1": "Browser storage stays on your device; we don't receive it. Because we use only necessary cookies and settings, we don't show a cookie banner. You can delete cookies and site data in your browser settings at any time: you will be signed out and your settings will reset.",
+        "a2": "If we ever add analytics or advertising cookies, we will ask for your consent first and update this section."
       },
       "dataRetention": {
         "title": "Data Retention"

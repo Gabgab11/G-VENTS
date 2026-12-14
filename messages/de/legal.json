@@ -168,7 +168,19 @@
         "title": "Dienste Dritter"
       },
       "cookiesAndLocalStorage": {
-        "title": "Cookies und lokale Speicherung"
+        "title": "Cookies und lokale Speicherung",
+        "p1": "Wir verwenden nur die Cookies und den Browserspeicher, die die Website zum Funktionieren und zum Merken Ihrer Einstellungen braucht. Wir verwenden keine Werbe- oder Analyse-Cookies und verfolgen Sie nicht auf anderen Websites.",
+        "p2": "Das ist alles, was G-ventZ in Ihrem Browser speichert oder von anderen Unternehmen lädt:",
+        "b1": "Anmelde-Cookies (Namen beginnen mit „sb-“): halten Sie angemeldet. Sie werden nur bei der Anmeldung gesetzt, bei der Abmeldung gelöscht und können von Skripten auf der Seite nicht gelesen werden. Sie sind unbedingt erforderlich.",
+        "b2": "Anzeigeeinstellung (Browserspeicher): merkt sich, ob Sie das helle oder dunkle Design gewählt haben.",
+        "b3": "Sprachvorschlag (Browserspeicher): merkt sich, dass Sie den Vorschlag zum Sprachwechsel geschlossen haben, damit er nicht wieder erscheint.",
+        "b4": "Veranstalter-Einstellungen (Browserspeicher, nur Veranstalter): merken sich, dass Sie das Profil-Banner geschlossen haben und ob Sie das Veranstaltermenü angeheftet haben.",
+        "b5": "Animation der Startseite (Sitzungsspeicher): wird gelöscht, wenn Sie den Tab schließen.",
+        "b6": "Google Maps: Veranstaltungsseiten und das Veranstaltungsformular laden eine Karte nur, wenn Sie auf „Karte anzeigen“ tippen. Google erhält dann Ihre IP-Adresse und kann eigene Cookies setzen, gemäß der Datenschutzerklärung von Google. „In Google Maps öffnen“ führt Sie zur Website von Google.",
+        "b7": "Cloudflare Turnstile: Die Anmeldung per Code, das Zurücksetzen und Ändern des Passworts sowie das Kontaktformular führen eine Prüfung von Cloudflare durch, die Menschen von automatisiertem Datenverkehr unterscheidet. Cloudflare verarbeitet dafür technische Informationen über Ihren Browser, gemäß seiner eigenen Datenschutzerklärung.",
+        "b8": "Zahlungen: Wenn Sie ein kostenpflichtiges Ticket kaufen, bezahlen Sie auf der Seite unseres Zahlungsdienstleisters, der eigene Cookies gemäß seinen eigenen Richtlinien verwendet.",
+        "a1": "Der Browserspeicher bleibt auf Ihrem Gerät; wir erhalten ihn nicht. Da wir nur notwendige Cookies und Einstellungen verwenden, zeigen wir kein Cookie-Banner. Sie können Cookies und Websitedaten jederzeit in Ihren Browsereinstellungen löschen: Sie werden dann abgemeldet und Ihre Einstellungen zurückgesetzt.",
+        "a2": "Falls wir jemals Analyse- oder Werbe-Cookies hinzufügen, bitten wir Sie zuerst um Ihre Einwilligung und aktualisieren diesen Abschnitt."
       },
       "dataRetention": {
         "title": "Speicherdauer"

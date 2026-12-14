@@ -203,7 +203,8 @@
     "open": "الفتح في خرائط Google",
     "show": "عرض الخريطة",
     "title": "خريطة {place}",
-    "imageAlt": "خريطة تُظهر {place}"
+    "imageAlt": "خريطة تُظهر {place}",
+    "note": "الخريطة مقدّمة من خرائط Google. قد تضع Google ملفات تعريف الارتباط الخاصة بها بعد عرضها."
   },
   "summary": {
     "ticketsTitle": "التذاكر",

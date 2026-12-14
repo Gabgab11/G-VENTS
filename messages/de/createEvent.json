@@ -140,7 +140,9 @@
     "mapsLink": "Google-Maps-Link (optional)",
     "mapsError": "{hint} Oder lassen Sie das Feld leer.",
     "mapsHelpWithMap": "Nicht nötig, wenn die Karte oben den richtigen Ort zeigt. Fügen Sie einen hinzu, um Gäste zu einem genauen Eingang oder Punkt zu führen.",
-    "mapsHelp": "Öffnen Sie den Ort in Google Maps, tippen Sie auf Teilen und kopieren Sie den Link. Gäste nutzen ihn für die Wegbeschreibung."
+    "mapsHelp": "Öffnen Sie den Ort in Google Maps, tippen Sie auf Teilen und kopieren Sie den Link. Gäste nutzen ihn für die Wegbeschreibung.",
+    "showMap": "Karte anzeigen",
+    "mapNote": "Die Karte stammt von Google Maps. Google kann eigene Cookies setzen, sobald Sie sie anzeigen."
   },
   "venue": {
     "label": "Ort / Adresse des Veranstaltungsorts",
