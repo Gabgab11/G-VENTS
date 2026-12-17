@@ -3,7 +3,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import SiteHeader from "@/components/SiteHeader";
 import { Button } from "@/design";
 import { withAlternates } from "@/i18n/seo";
-import { SUPPORT_EMAIL } from "@/lib/contact";
+import { SUPPORT_PORTAL_URL } from "@/lib/contact";
 import styles from "./about.module.css";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }) {
@@ -101,7 +101,9 @@ export default async function AboutPage({ params }: { params: Promise<{ lang: st
         <div>
           <h2 id="about-where" className={styles.h2}>{t("where.title")}</h2>
           <p className={styles.muted}>
-            {t.rich("where.text", { email: () => <a href={`mailto:${SUPPORT_EMAIL}`} className={styles.mail} dir="ltr">{SUPPORT_EMAIL}</a> })}
+            {t.rich("where.text", {
+              link: (c) => <a href={SUPPORT_PORTAL_URL} target="_blank" rel="noopener noreferrer" className={styles.mail}>{c}</a>,
+            })}
           </p>
         </div>
       </section>
