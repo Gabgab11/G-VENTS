@@ -34,9 +34,10 @@ Schema changes are migrations in `supabase/migrations/`. See `supabase/README.md
 
 ## Working on the code
 - Work on a branch and open a pull request into `development`. Release to staging with a pull request `development` → `staging`. After a staging deploy passes, the pipeline opens the pull request from `staging` into `main`; merging it releases to production. Nothing is pushed to `staging` or `main` directly.
+- Sign-in: password, emailed 6-digit code, or Google. Sign-up is email and password, then the emailed code. "Email me a code" answers the same for any address, so it doesn't reveal who has an account.
 - Every screen reads and writes through gventz-api. Supabase is used for sign-in only (`src/lib/supabase/` keeps the auth helpers).
 - Signed-in visitors are signed out after 5 minutes without activity, with a "Still there?" warning 30 seconds before (`src/lib/idle-sign-out.ts`, `src/components/IdleSignOut.tsx`). The browser does the timing: tabs share the last activity time in localStorage, and the door scanner counts each scan. Supabase's own inactivity timeout can't do this, because it only sees token refreshes, which happen once an hour.
-- Admin dashboard: `/admin`, for platform staff only (the staff list, a confirmed email and two-step sign-in). See [docs/admin-access.md](docs/admin-access.md) for how to sign in and how to add or remove staff.
+- Admin dashboard: `/admin`, for platform staff only (the staff list, a confirmed email, a sign-in by emailed code rather than password, and two-step sign-in; enforced by gventz-api). See [docs/admin-access.md](docs/admin-access.md) for how to sign in and how to add or remove staff.
 - Dashboard actions return to their tab with a message code; API errors travel as `?err=api.<code>` and are shown from a fixed table (`src/lib/api/messages.ts`), so links can't inject text.
 - `/api/revalidate` accepts HMAC-signed page refreshes from the API (`REVALIDATE_SECRET`, same value as on the API).
 - Security headers live in `src/lib/csp.ts` (applied in `next.config.ts`).

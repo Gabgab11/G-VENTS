@@ -3,7 +3,13 @@
 // so the rules are unit-tested.
 import { PHONE_COUNTRIES } from "./phone";
 
-export const SUPPORT_EMAIL = "support@gventz.com";
+/**
+ * Hivaprod's self-service support portal (owner's request, 2026-12-17). G-ventZ is one product
+ * inside Hivaprod's Jira Service Management, so customers raise tickets there rather than emailing
+ * an address: a ticket is tracked, routed to the G-ventZ queue and acknowledged. The website shows
+ * this link instead of a support address; the contact form below still works for people who prefer it.
+ */
+export const SUPPORT_PORTAL_URL = "https://hivaprod.atlassian.net/servicedesk/customer/";
 
 export const CONTACT_TOPICS = ["tickets", "refunds", "hosting", "account", "partnerships", "other"] as const;
 export type ContactTopic = (typeof CONTACT_TOPICS)[number];

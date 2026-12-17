@@ -82,6 +82,8 @@
     "event.access.title",
     "event.errors.terms",
     "event.summary.accessNote",
+    "info.about.where.text",
+    "info.help.portal",
     "shared.legal.agreeTerms"
   ]
 }

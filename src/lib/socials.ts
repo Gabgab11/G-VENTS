@@ -6,11 +6,14 @@ export type SocialNetwork = "instagram" | "x" | "tiktok" | "linkedin" | "youtube
 
 export type Social = { network: SocialNetwork; label: string; href: string };
 
+// Instagram and LinkedIn are Hivaprod's accounts, which G-ventZ is published under (owner's
+// request, 2026-12-17). The query string Instagram's QR share adds is dropped: the bare profile
+// URL is the stable one.
 export const SOCIALS: Social[] = [
-  { network: "instagram", label: "Instagram", href: "" },
+  { network: "instagram", label: "Instagram", href: "https://www.instagram.com/hivaprodtechnologies" },
   { network: "x", label: "X (Twitter)", href: "" },
   { network: "tiktok", label: "TikTok", href: "" },
-  { network: "linkedin", label: "LinkedIn", href: "" },
+  { network: "linkedin", label: "LinkedIn", href: "https://www.linkedin.com/company/hivaprod/" },
   { network: "youtube", label: "YouTube", href: "" },
   { network: "facebook", label: "Facebook", href: "" },
 ];
