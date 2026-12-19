@@ -93,7 +93,7 @@
     "eyebrow": "المساعدة والتواصل",
     "title": "كيف يمكننا مساعدتك؟",
     "text": "اعثر على إجابات سريعة أدناه، أو أرسل إلينا رسالة وسيرد فريقنا عبر البريد الإلكتروني.",
-    "emailUs": "راسلنا: <email></email>",
+    "portal": "Need a hand? <link>Raise a ticket in our support portal</link> and our team picks it up.",
     "quick": {
       "label": "مساعدة سريعة",
       "tickets": {
@@ -239,7 +239,7 @@
     },
     "where": {
       "title": "أين نحن",
-      "text": "تُطوَّر G-ventZ وتُدار من لاغوس، نيجيريا. لديك سؤال؟ راسلنا على <email></email> أو استخدم نموذج التواصل."
+      "text": "G-ventZ is built and run from Lagos, Nigeria. Questions? <link>Raise a ticket in our support portal</link>, or use the contact form."
     },
     "closing": {
       "title": "هل أنت مستعد لفعاليتك القادمة؟",

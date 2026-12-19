@@ -93,7 +93,7 @@
     "eyebrow": "Help & contact",
     "title": "How can we help?",
     "text": "Find quick answers below, or send us a message and our team will reply by email.",
-    "emailUs": "Email us: <email></email>",
+    "portal": "Need a hand? <link>Raise a ticket in our support portal</link> and our team picks it up.",
     "quick": {
       "label": "Quick help",
       "tickets": {
@@ -239,7 +239,7 @@
     },
     "where": {
       "title": "Where we are",
-      "text": "G-ventZ is built and run from Lagos, Nigeria. Questions? Write to <email></email> or use our contact form."
+      "text": "G-ventZ is built and run from Lagos, Nigeria. Questions? <link>Raise a ticket in our support portal</link>, or use the contact form."
     },
     "closing": {
       "title": "Ready for your next event?",

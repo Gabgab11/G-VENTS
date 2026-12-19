@@ -1,11 +1,11 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { ArrowUpRight, CalendarPlus, Mail, ReceiptText, Tag, Ticket } from "lucide-react";
+import { ArrowUpRight, CalendarPlus, LifeBuoy, ReceiptText, Tag, Ticket } from "lucide-react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import Globe from "./Globe";
 import SiteHeader from "@/components/SiteHeader";
 import { withAlternates } from "@/i18n/seo";
-import { SUPPORT_EMAIL, contactCountryOptions } from "@/lib/contact";
+import { SUPPORT_PORTAL_URL, contactCountryOptions } from "@/lib/contact";
 import ContactForm from "./ContactForm";
 import styles from "./help.module.css";
 
@@ -32,7 +32,6 @@ export default async function HelpPage({ params }: { params: Promise<{ lang: str
   const { lang } = await params;
   setRequestLocale(lang);
   const t = await getTranslations("info.help");
-  const mail = <a href={`mailto:${SUPPORT_EMAIL}`} className={styles.mail} dir="ltr">{SUPPORT_EMAIL}</a>;
   return (
     <main className={`wrap ${styles.page}`}>
       <SiteHeader />
@@ -42,8 +41,14 @@ export default async function HelpPage({ params }: { params: Promise<{ lang: str
         <h1 className={styles.title}>{t("title")}</h1>
         <p className={styles.lead}>{t("text")}</p>
         <p className={styles.emailLine}>
-          <Mail size={20} strokeWidth={1.75} aria-hidden />
-          <span>{t.rich("emailUs", { email: () => mail })}</span>
+          <LifeBuoy size={20} strokeWidth={1.75} aria-hidden />
+          <span>
+            {t.rich("portal", {
+              link: (c) => (
+                <a href={SUPPORT_PORTAL_URL} target="_blank" rel="noopener noreferrer" className={styles.mail}>{c}</a>
+              ),
+            })}
+          </span>
         </p>
       </header>
 
