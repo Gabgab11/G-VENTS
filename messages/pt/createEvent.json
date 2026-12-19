@@ -140,7 +140,9 @@
     "mapsLink": "Link do Google Maps (opcional)",
     "mapsError": "{hint} Ou deixe em branco.",
     "mapsHelpWithMap": "Não é necessário se o mapa acima mostra o lugar certo. Adicione um para levar os convidados a uma entrada ou ponto exato.",
-    "mapsHelp": "No Google Maps, abra o local, toque em Compartilhar e copie o link. Os convidados o usam para chegar."
+    "mapsHelp": "No Google Maps, abra o local, toque em Compartilhar e copie o link. Os convidados o usam para chegar.",
+    "showMap": "Mostrar mapa",
+    "mapNote": "O mapa vem do Google Maps. O Google pode definir os próprios cookies quando você o exibir."
   },
   "venue": {
     "label": "Local / endereço",

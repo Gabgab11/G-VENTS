@@ -168,7 +168,19 @@
         "title": "Services tiers"
       },
       "cookiesAndLocalStorage": {
-        "title": "Cookies et stockage local"
+        "title": "Cookies et stockage local",
+        "p1": "Nous utilisons uniquement les cookies et le stockage du navigateur nécessaires au fonctionnement du site et à la mémorisation de vos réglages. Nous n'utilisons pas de cookies publicitaires ni de mesure d'audience, et nous ne vous suivons pas sur d'autres sites.",
+        "p2": "Voici tout ce que G-ventZ enregistre dans votre navigateur ou charge depuis d'autres entreprises :",
+        "b1": "Cookies de connexion (noms commençant par « sb- ») : vous gardent connecté. Ils sont créés uniquement lorsque vous vous connectez, supprimés lorsque vous vous déconnectez, et ne peuvent pas être lus par les scripts de la page. Ils sont strictement nécessaires.",
+        "b2": "Réglage d'affichage (stockage du navigateur) : mémorise si vous avez choisi le thème clair ou sombre.",
+        "b3": "Suggestion de langue (stockage du navigateur) : mémorise que vous avez fermé la suggestion de changer de langue, pour qu'elle ne réapparaisse pas.",
+        "b4": "Réglages organisateur (stockage du navigateur, organisateurs uniquement) : mémorisent que vous avez fermé la bannière de profil et si vous avez épinglé le menu organisateur.",
+        "b5": "Animation de la page d'accueil (stockage de session) : effacée lorsque vous fermez l'onglet.",
+        "b6": "Google Maps : les pages d'événement et le formulaire d'événement chargent une carte uniquement lorsque vous appuyez sur « Afficher la carte ». Google reçoit alors votre adresse IP et peut déposer ses propres cookies, selon sa politique de confidentialité. « Ouvrir dans Google Maps » vous emmène sur le site de Google.",
+        "b7": "Cloudflare Turnstile : la connexion par code, la réinitialisation et le changement du mot de passe, ainsi que le formulaire de contact, effectuent une vérification Cloudflare qui distingue les personnes du trafic automatisé. Cloudflare traite pour cela des informations techniques sur votre navigateur, selon sa propre politique de confidentialité.",
+        "b8": "Paiements : si vous achetez un billet payant, vous payez sur la page de notre prestataire de paiement, qui utilise ses propres cookies selon sa propre politique.",
+        "a1": "Le stockage du navigateur reste sur votre appareil ; nous ne le recevons pas. Comme nous n'utilisons que des cookies et réglages nécessaires, nous n'affichons pas de bannière de cookies. Vous pouvez supprimer à tout moment les cookies et données du site dans les réglages de votre navigateur : vous serez déconnecté et vos réglages seront réinitialisés.",
+        "a2": "Si nous ajoutons un jour des cookies de mesure d'audience ou publicitaires, nous vous demanderons d'abord votre consentement et mettrons à jour cette section."
       },
       "dataRetention": {
         "title": "Conservation des données"

@@ -1,16 +1,6 @@
 {
   "note": "Messages still in English, waiting for translation (Change 3, S5).",
   "ids": [
-    "account.page.password.intro",
-    "account.page.password.introNone",
-    "auth.password.continue",
-    "auth.password.eyebrow",
-    "auth.password.sub",
-    "auth.password.title",
-    "auth.password.wrong",
-    "auth.resetPassword.intro",
-    "auth.setPassword.intro",
-    "auth.setPassword.subtitle",
     "createEvent.validation.terms",
     "dashboard.accessCode.code",
     "dashboard.accessCode.errors.accessCode",

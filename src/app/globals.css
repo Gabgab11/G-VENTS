@@ -227,6 +227,7 @@ input, select, textarea, button { max-width: 100%; min-width: 0; }
 .ev-venue-text { min-width: 0; }
 .ev-venue-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .ev-venue .ev-map { margin-block-start: 0; }
+.ev-map-note { margin: 0; color: var(--color-text-muted); font-size: var(--text-body-sm); }
 
 /* ---------- Tickets: order result and My tickets ---------- */
 .oc { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 18px; display: grid; gap: 14px; }
