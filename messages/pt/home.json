@@ -34,31 +34,30 @@
     "discover": {
       "title": "Descobrir",
       "allEvents": "Todos os eventos",
-      "pricing": "Preços",
-      "createEvent": "Criar evento"
+      "pricing": "Preços"
     },
     "hosts": {
       "title": "Para organizadores",
       "host": "Organize um evento",
-      "help": "Central de ajuda",
-      "refunds": "Reembolsos"
+      "payouts": "Payouts"
     },
     "company": {
       "title": "Empresa",
       "about": "Sobre o G-ventZ",
-      "contact": "Contato"
+      "business": "Business & partnerships"
     },
-    "contact": {
-      "title": "Contato",
-      "support": "Suporte",
-      "visitHelp": "Visite a central de ajuda",
-      "forHosts": "Para organizadores de eventos",
-      "getStarted": "Comece agora"
+    "support": {
+      "title": "Support",
+      "help": "Help centre",
+      "refunds": "Refunds",
+      "portal": "Support portal"
     },
     "legal": {
       "label": "Jurídico",
       "terms": "Termos",
-      "privacy": "Privacidade"
-    }
+      "privacy": "Privacy Policy"
+    },
+    "rights": "© {year, number, ::group-off} G-ventZ. All rights reserved.",
+    "poweredBy": "Powered by Hivaprod Technologies"
   }
 }

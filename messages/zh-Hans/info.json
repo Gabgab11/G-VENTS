@@ -92,8 +92,8 @@
     },
     "eyebrow": "帮助与联系",
     "title": "我们能帮您什么？",
-    "text": "在下方快速找到答案，或给我们留言，我们的团队会通过电子邮件回复您。",
-    "portal": "Need a hand? <link>Raise a ticket in our support portal</link> and our team picks it up.",
+    "text": "Find quick answers below, or visit our Support Portal for assistance with your tickets, account, payments or events.",
+    "portal": "Need further assistance? <link>Raise a support ticket</link> and our team will be happy to assist you.",
     "quick": {
       "label": "快速帮助",
       "tickets": {
@@ -115,16 +115,16 @@
       "legalLinks": "请阅读我们的<terms>服务条款</terms>和<privacy>隐私政策</privacy>。"
     },
     "contact": {
-      "label": "联系我们",
-      "title": "我们聊聊吧。",
-      "text": "无论您需要门票、退款或活动方面的帮助，还是希望与 G-ventZ 合作，我们的团队都乐意倾听。",
+      "label": "Business & partnerships",
+      "title": "Let's work together.",
+      "text": "Interested in partnering with G-ventZ, exploring business opportunities or discussing potential collaborations? We'd love to hear from you.",
       "note1": {
-        "title": "告诉我们您的需求",
-        "text": "选择一个主题并提供足够的细节，方便我们把您的请求转给合适的人。"
+        "title": "Tell us about your organisation",
+        "text": "Choose a topic and share enough detail for us to send your enquiry to the right person."
       },
       "note2": {
         "title": "我们会直接回复",
-        "text": "您的留言会私下发送给 G-ventZ 支持团队，我们会回复到您填写的电子邮件地址。"
+        "text": "Your enquiry goes to the G-ventZ business relations team, and we answer at the email address you give."
       },
       "mapLabel": "点阵世界地图，标出尼日利亚拉各斯",
       "pin": "尼日利亚拉各斯",
@@ -141,47 +141,46 @@
       },
       "caption": "G-ventZ 总部位于尼日利亚拉各斯。",
       "panelLabel": "联系我们的团队",
-      "panelTitle": "给我们留言",
-      "panelText": "填写表单，我们会回复到您提供的电子邮件地址。",
+      "panelTitle": "Reach our team",
+      "panelText": "Submit your business or partnership enquiry.",
       "name": "姓名",
       "namePlaceholder": "您的姓名",
       "email": "电子邮件地址",
       "emailPlaceholder": "you@example.com",
-      "country": "国家/地区",
-      "countryPlaceholder": "选择您的国家/地区",
       "topic": "主题",
       "topicPlaceholder": "选择主题",
       "topics": {
-        "tickets": "门票和订单",
-        "refunds": "退款",
-        "hosting": "举办活动和收款",
-        "account": "账户",
-        "partnerships": "合作",
+        "partnerships": "Partnership",
+        "sponsorship": "Sponsorship",
+        "collaboration": "Collaboration",
+        "business": "Business enquiry",
         "other": "其他"
       },
       "message": "留言",
-      "messagePlaceholder": "告诉我们需要什么帮助…",
+      "messagePlaceholder": "Tell us about your enquiry…",
       "counter": "{count, number} / {max, number}",
-      "consent": "发送此留言即表示您同意我们就您的请求与您联系。",
-      "send": "发送留言",
+      "consent": "By sending this enquiry, you agree that we may contact you about it.",
+      "send": "Send enquiry",
       "sending": "正在发送…",
       "sent": {
-        "title": "已收到留言",
-        "text": "感谢您的来信。我们的团队成员会尽快通过电子邮件回复您。",
+        "title": "Enquiry received",
+        "text": "Thank you for reaching out. A member of our business relations team will reply to your email soon.",
         "again": "再发一条"
       },
       "errors": {
         "fix": "请检查标出的字段。",
         "nameLength": "请输入您的姓名（2 到 100 个字符）。",
         "emailInvalid": "请输入有效的电子邮件地址。",
-        "countryMissing": "请选择您的国家/地区。",
         "topicMissing": "请选择主题。",
         "messageShort": "请再多写一些（至少 10 个字符）。",
         "messageLong": "留言不能超过 4,000 个字符。",
         "failed": "留言未能发送。请重试，或发送邮件至 support@gventz.com。",
         "captchaWait": "正在检查您的浏览器，请稍候再发送。",
-        "captchaLoad": "安全检查未能加载。请刷新页面后重试。"
-      }
+        "captchaLoad": "安全检查未能加载。请刷新页面后重试。",
+        "companyLong": "The company name can be at most 120 characters."
+      },
+      "company": "Company name",
+      "companyPlaceholder": "Your organisation (optional)"
     }
   },
   "about": {

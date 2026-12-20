@@ -10,13 +10,13 @@ import { CONTACT_LIMITS, CONTACT_TOPICS, messageLength, validateContact, type Co
 import { contactPrefill, sendSupportMessage } from "./actions";
 import styles from "./help.module.css";
 
-const EMPTY = { name: "", email: "", country: "NG", topic: "", message: "", website: "" };
+const EMPTY = { name: "", email: "", company: "", topic: "", message: "", website: "" };
 
-// The contact form (Change 4 follow-up, step 4), laid out like Mirage's contact page: name and email,
-// country and topic, the message with a counter, a hidden honeypot and Turnstile when it's on.
-// Signed-in visitors get their name, email and country filled in (the page itself stays cached).
-/** `countries` come from the server (contactCountryOptions), so the browser's own country names can't differ from the page's. */
-export default function ContactForm({ countries }: { countries: { value: string; label: string }[] }) {
+// The business enquiry form: name and email, an optional company and the topic, the message with a
+// counter, a hidden honeypot and Turnstile when it's on. Customer support goes through the portal
+// instead, so nothing here is about tickets or refunds. Signed-in visitors get their name and email
+// filled in (the page itself stays cached).
+export default function ContactForm() {
   const t = useTranslations("info.help.contact");
   const locale = useLocale();
   const id = useId();
@@ -35,7 +35,7 @@ export default function ContactForm({ countries }: { countries: { value: string;
     contactPrefill()
       .then((me) => {
         if (!live || !me) return;
-        setForm((f) => (touched.current ? f : { ...f, name: f.name || me.name, email: f.email || me.email, country: me.country ?? f.country }));
+        setForm((f) => (touched.current ? f : { ...f, name: f.name || me.name, email: f.email || me.email }));
       })
       .catch(() => undefined);
     return () => { live = false; };
@@ -70,7 +70,7 @@ export default function ContactForm({ countries }: { countries: { value: string;
       captcha.current?.reset();
       if (result.ok) {
         setSent(true);
-        setForm((f) => ({ ...EMPTY, name: f.name, email: f.email, country: f.country }));
+        setForm((f) => ({ ...EMPTY, name: f.name, email: f.email, company: f.company }));
         return;
       }
       setError(result.error);
@@ -104,11 +104,8 @@ export default function ContactForm({ countries }: { countries: { value: string;
         </Field>
       </div>
       <div className={styles.fieldRow}>
-        <Field label={t("country")} error={fieldErrors.country} required>
-          <Select value={form.country} onChange={(e) => set({ country: e.target.value })} autoComplete="country">
-            <option value="" disabled>{t("countryPlaceholder")}</option>
-            {countries.map((c) => <option key={c.value} value={c.value}>{c.label}</option>)}
-          </Select>
+        <Field label={t("company")} error={fieldErrors.company}>
+          <Input value={form.company} onChange={(e) => set({ company: e.target.value })} maxLength={CONTACT_LIMITS.company} autoComplete="organization" placeholder={t("companyPlaceholder")} />
         </Field>
         <Field label={t("topic")} error={fieldErrors.topic} required>
           <Select value={form.topic} onChange={(e) => set({ topic: e.target.value })}>

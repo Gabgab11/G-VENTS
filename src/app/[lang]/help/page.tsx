@@ -5,7 +5,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import Globe from "./Globe";
 import SiteHeader from "@/components/SiteHeader";
 import { withAlternates } from "@/i18n/seo";
-import { SUPPORT_PORTAL_URL, contactCountryOptions } from "@/lib/contact";
+import { SUPPORT_PORTAL_URL } from "@/lib/contact";
 import ContactForm from "./ContactForm";
 import styles from "./help.module.css";
 
@@ -119,7 +119,7 @@ export default async function HelpPage({ params }: { params: Promise<{ lang: str
             <h2 id="contact-title" className={styles.panelTitle}>{t("contact.panelTitle")}</h2>
             <p className={styles.panelText}>{t("contact.panelText")}</p>
           </div>
-          <ContactForm countries={contactCountryOptions(lang)} />
+          <ContactForm />
         </div>
       </section>
     </main>
