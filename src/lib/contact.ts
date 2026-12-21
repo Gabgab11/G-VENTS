@@ -1,39 +1,40 @@
-// The Help & contact form (Change 4 follow-up, step 4): topics, limits and the checks made before
-// the message goes to gventz-api (POST /v1/support/messages), which checks everything again. Pure,
-// so the rules are unit-tested.
-import { PHONE_COUNTRIES } from "./phone";
+// The business enquiry form: topics, limits and the checks made before the message goes to
+// gventz-api (POST /v1/support/messages), which checks everything again. Pure, so the rules are
+// unit-tested.
 
 /**
  * Hivaprod's self-service support portal (owner's request, 2026-12-17). G-ventZ is one product
  * inside Hivaprod's Jira Service Management, so customers raise tickets there rather than emailing
  * an address: a ticket is tracked, routed to the G-ventZ queue and acknowledged. The website shows
- * this link instead of a support address; the contact form below still works for people who prefer it.
+ * this link instead of a support address. The form below is for business enquiries only.
  */
 export const SUPPORT_PORTAL_URL = "https://hivaprod.atlassian.net/servicedesk/customer/";
 
-export const CONTACT_TOPICS = ["tickets", "refunds", "hosting", "account", "partnerships", "other"] as const;
+// Business only since 2026-12-20: customer support goes through the portal above, so the topics
+// here are the commercial ones, and every submission reaches Business Relations.
+export const CONTACT_TOPICS = ["partnerships", "sponsorship", "collaboration", "business", "other"] as const;
 export type ContactTopic = (typeof CONTACT_TOPICS)[number];
 
-export const CONTACT_LIMITS = { name: { min: 2, max: 100 }, email: 254, message: { min: 10, max: 4000 } } as const;
+export const CONTACT_LIMITS = { name: { min: 2, max: 100 }, email: 254, company: 120, message: { min: 10, max: 4000 } } as const;
 
 export type ContactInput = {
   name: string;
   email: string;
-  country: string;
+  company: string;
   topic: string;
   message: string;
   /** The hidden honeypot: people leave it empty. */
   website: string;
 };
 
-export type ContactField = "name" | "email" | "country" | "topic" | "message";
+export type ContactField = "name" | "email" | "company" | "topic" | "message";
 /** A field's problem, named after its message id (info.help.contact.errors.{error}). */
-export type ContactError = "nameLength" | "emailInvalid" | "countryMissing" | "topicMissing" | "messageShort" | "messageLong";
+export type ContactError = "nameLength" | "emailInvalid" | "companyLong" | "topicMissing" | "messageShort" | "messageLong";
 
 export type ContactBody = {
   name: string;
   email: string;
-  country: string;
+  company: string;
   topic: ContactTopic;
   message: string;
   website: string;
@@ -54,29 +55,18 @@ export function messageLength(message: string): number {
 export function validateContact(input: ContactInput): { ok: true; body: ContactBody } | { ok: false; errors: Partial<Record<ContactField, ContactError>> } {
   const name = input.name.trim().replace(/\s+/g, " ");
   const email = input.email.trim().toLowerCase();
-  const country = input.country.trim().toUpperCase();
+  const company = input.company.trim().replace(/\s+/g, " ");
   const message = input.message.trim();
   const errors: Partial<Record<ContactField, ContactError>> = {};
   const nameLength = [...name].length;
   if (nameLength < CONTACT_LIMITS.name.min || nameLength > CONTACT_LIMITS.name.max) errors.name = "nameLength";
   if (email.length > CONTACT_LIMITS.email || !EMAIL.test(email)) errors.email = "emailInvalid";
-  if (!PHONE_COUNTRIES.includes(country)) errors.country = "countryMissing";
+  if ([...company].length > CONTACT_LIMITS.company) errors.company = "companyLong";
   if (!isContactTopic(input.topic)) errors.topic = "topicMissing";
   const length = messageLength(message);
   if (length < CONTACT_LIMITS.message.min) errors.message = "messageShort";
   else if (length > CONTACT_LIMITS.message.max) errors.message = "messageLong";
   if (Object.keys(errors).length > 0) return { ok: false, errors };
-  return { ok: true, body: { name, email, country, topic: input.topic as ContactTopic, message, website: input.website } };
+  return { ok: true, body: { name, email, company, topic: input.topic as ContactTopic, message, website: input.website } };
 }
 
-/** Countries for the picker in the reader's language, sorted by name. */
-export function contactCountryOptions(locale: string): { value: string; label: string }[] {
-  let names: Intl.DisplayNames | null = null;
-  try {
-    names = new Intl.DisplayNames([locale, "en"], { type: "region" });
-  } catch {
-    names = null;
-  }
-  const collator = new Intl.Collator(locale);
-  return PHONE_COUNTRIES.map((code) => ({ value: code, label: names?.of(code) ?? code })).sort((a, b) => collator.compare(a.label, b.label));
-}

@@ -1,17 +1,33 @@
 import { describe, expect, it } from "vitest";
-import { CONTACT_TOPICS, contactCountryOptions, isContactTopic, messageLength, validateContact, type ContactInput } from "./contact";
+import { CONTACT_LIMITS, CONTACT_TOPICS, isContactTopic, messageLength, validateContact, type ContactInput } from "./contact";
 
-const good: ContactInput = { name: "Ada Obi", email: "Ada@Example.com ", country: "ng", topic: "refunds", message: "My refund hasn't arrived yet.", website: "" };
+const good: ContactInput = {
+  name: "Ada Obi",
+  email: "Ada@Example.com ",
+  company: "Hivaprod Technologies",
+  topic: "partnerships",
+  message: "We'd like to sponsor your next event.",
+  website: "",
+};
 
-describe("contact form (Change 4 follow-up, step 4)", () => {
-  it("accepts a complete message and tidies it for the API", () => {
-    const r = validateContact({ ...good, name: "  Ada   Obi " });
-    expect(r).toEqual({ ok: true, body: { name: "Ada Obi", email: "ada@example.com", country: "NG", topic: "refunds", message: "My refund hasn't arrived yet.", website: "" } });
+describe("business enquiry form", () => {
+  it("accepts a complete enquiry and tidies it for the API", () => {
+    const r = validateContact({ ...good, name: "  Ada   Obi ", company: " Hivaprod   Technologies " });
+    expect(r).toEqual({
+      ok: true,
+      body: { name: "Ada Obi", email: "ada@example.com", company: "Hivaprod Technologies", topic: "partnerships", message: "We'd like to sponsor your next event.", website: "" },
+    });
   });
 
   it("names each field's problem", () => {
-    const r = validateContact({ name: "A", email: "not-an-email", country: "XX", topic: "spam", message: "short", website: "" });
-    expect(r).toEqual({ ok: false, errors: { name: "nameLength", email: "emailInvalid", country: "countryMissing", topic: "topicMissing", message: "messageShort" } });
+    const r = validateContact({ name: "A", email: "not-an-email", company: "", topic: "spam", message: "short", website: "" });
+    expect(r).toEqual({ ok: false, errors: { name: "nameLength", email: "emailInvalid", topic: "topicMissing", message: "messageShort" } });
+  });
+
+  it("treats the company as optional but caps its length", () => {
+    expect(validateContact({ ...good, company: "" }).ok).toBe(true);
+    expect(validateContact({ ...good, company: "a".repeat(CONTACT_LIMITS.company) }).ok).toBe(true);
+    expect(validateContact({ ...good, company: "a".repeat(CONTACT_LIMITS.company + 1) })).toEqual({ ok: false, errors: { company: "companyLong" } });
   });
 
   it("limits the message to 4,000 characters, counting an emoji as one", () => {
@@ -25,17 +41,9 @@ describe("contact form (Change 4 follow-up, step 4)", () => {
     expect(r.ok && r.body.website).toBe("http://spam.example");
   });
 
-  it("knows the six topics", () => {
-    expect(CONTACT_TOPICS).toEqual(["tickets", "refunds", "hosting", "account", "partnerships", "other"]);
-    expect(isContactTopic("hosting")).toBe(true);
-    expect(isContactTopic("billing")).toBe(false);
-  });
-
-  it("lists countries in the reader's language, sorted by name", () => {
-    const fr = contactCountryOptions("fr");
-    expect(fr.find((c) => c.value === "DE")?.label).toBe("Allemagne");
-    const labels = fr.map((c) => c.label);
-    expect(labels).toEqual([...labels].sort(new Intl.Collator("fr").compare));
-    expect(contactCountryOptions("en").find((c) => c.value === "NG")?.label).toBe("Nigeria");
+  it("offers business topics only: customer support goes to the portal", () => {
+    expect(CONTACT_TOPICS).toEqual(["partnerships", "sponsorship", "collaboration", "business", "other"]);
+    expect(isContactTopic("sponsorship")).toBe(true);
+    for (const gone of ["tickets", "refunds", "hosting", "account"]) expect(isContactTopic(gone)).toBe(false);
   });
 });

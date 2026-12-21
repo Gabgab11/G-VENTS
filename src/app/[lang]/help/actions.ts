@@ -7,19 +7,19 @@ import { ApiError } from "@/lib/api/problem";
 import { isEnabled } from "@/i18n/languages";
 import { validateContact, type ContactField, type ContactInput } from "@/lib/contact";
 
-// The Help & contact form (Change 4 follow-up, step 4) → gventz-api POST /v1/support/messages, with
-// the BFF headers (src/lib/api/server.ts). The API checks Turnstile, rate-limits by IP and email,
-// drops honeypot messages quietly and emails support@gventz.com. Errors come back in the reader's
-// language: a known API code's text from errors.json, or a generic message.
+// The business enquiry form → gventz-api POST /v1/support/messages, with the BFF headers
+// (src/lib/api/server.ts). The API checks Turnstile, rate-limits by IP and email, drops honeypot
+// messages quietly and emails Business Relations. Errors come back in the reader's language: a
+// known API code's text from errors.json, or a generic message.
 
 export type ContactResult =
   | { ok: true }
   | { ok: false; error: string; fields?: Partial<Record<ContactField, string>>; captcha?: boolean };
 
-export type ContactPrefill = { name: string; email: string; country: string | null };
+export type ContactPrefill = { name: string; email: string };
 
 const SESSION_COOKIE = /^sb-[^=]+-auth-token(?:\.\d+)?$/;
-const FIELDS: readonly string[] = ["name", "email", "country", "topic", "message"];
+const FIELDS: readonly string[] = ["name", "email", "company", "topic", "message"];
 
 export async function sendSupportMessage(input: ContactInput & { captchaToken?: string | null; language?: string }): Promise<ContactResult> {
   const locale = isEnabled(input.language) ? input.language : "en";
@@ -27,7 +27,7 @@ export async function sendSupportMessage(input: ContactInput & { captchaToken?: 
   const raw: ContactInput = {
     name: String(input.name ?? ""),
     email: String(input.email ?? ""),
-    country: String(input.country ?? ""),
+    company: String(input.company ?? ""),
     topic: String(input.topic ?? ""),
     message: String(input.message ?? ""),
     website: String(input.website ?? "").slice(0, 200),
@@ -69,13 +69,13 @@ async function failure(error: unknown, locale: string, generic: string): Promise
   return { ok: false, error: known(error.code) ?? generic, ...(Object.keys(fields).length ? { fields } : {}), ...(captcha ? { captcha } : {}) };
 }
 
-/** The signed-in visitor's name, email and country, to fill the form in; null when signed out. */
+/** The signed-in visitor's name and email, to fill the form in; null when signed out. */
 export async function contactPrefill(): Promise<ContactPrefill | null> {
   const jar = await cookies();
   if (!jar.getAll().some((c) => SESSION_COOKIE.test(c.name) && c.value !== "")) return null;
   try {
     const me = data(await (await api()).GET("/v1/me"));
-    return { name: me.fullName ?? "", email: me.email, country: me.country };
+    return { name: me.fullName ?? "", email: me.email };
   } catch {
     return null;
   }

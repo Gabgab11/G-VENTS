@@ -92,8 +92,8 @@
     },
     "eyebrow": "المساعدة والتواصل",
     "title": "كيف يمكننا مساعدتك؟",
-    "text": "اعثر على إجابات سريعة أدناه، أو أرسل إلينا رسالة وسيرد فريقنا عبر البريد الإلكتروني.",
-    "portal": "Need a hand? <link>Raise a ticket in our support portal</link> and our team picks it up.",
+    "text": "Find quick answers below, or visit our Support Portal for assistance with your tickets, account, payments or events.",
+    "portal": "Need further assistance? <link>Raise a support ticket</link> and our team will be happy to assist you.",
     "quick": {
       "label": "مساعدة سريعة",
       "tickets": {
@@ -115,16 +115,16 @@
       "legalLinks": "اطّلع على <terms>الشروط</terms> و<privacy>سياسة الخصوصية</privacy>."
     },
     "contact": {
-      "label": "تواصل معنا",
-      "title": "لنبدأ الحديث.",
-      "text": "سواء احتجت إلى مساعدة في تذكرة أو استرداد أو فعالياتك، أو أردت العمل مع G-ventZ، فريقنا مستعد للاستماع.",
+      "label": "Business & partnerships",
+      "title": "Let's work together.",
+      "text": "Interested in partnering with G-ventZ, exploring business opportunities or discussing potential collaborations? We'd love to hear from you.",
       "note1": {
-        "title": "أخبرنا بما تحتاجه",
-        "text": "اختر موضوعًا وأضف تفاصيل كافية لنوجّه طلبك إلى الشخص المناسب."
+        "title": "Tell us about your organisation",
+        "text": "Choose a topic and share enough detail for us to send your enquiry to the right person."
       },
       "note2": {
         "title": "نرد عليك مباشرة",
-        "text": "تصل رسالتك بشكل خاص إلى فريق دعم G-ventZ، ونرد على عنوان البريد الإلكتروني الذي تذكره."
+        "text": "Your enquiry goes to the G-ventZ business relations team, and we answer at the email address you give."
       },
       "mapLabel": "خريطة عالم منقطة تُبرز لاغوس، نيجيريا",
       "pin": "لاغوس، نيجيريا",
@@ -141,47 +141,46 @@
       },
       "caption": "يقع مقر G-ventZ في لاغوس، نيجيريا.",
       "panelLabel": "تواصل مع فريقنا",
-      "panelTitle": "أرسل إلينا رسالة",
-      "panelText": "املأ النموذج وسنرد على عنوان البريد الإلكتروني الذي تذكره.",
+      "panelTitle": "Reach our team",
+      "panelText": "Submit your business or partnership enquiry.",
       "name": "الاسم الكامل",
       "namePlaceholder": "اسمك الكامل",
       "email": "البريد الإلكتروني",
       "emailPlaceholder": "you@example.com",
-      "country": "البلد",
-      "countryPlaceholder": "اختر بلدك",
       "topic": "الموضوع",
       "topicPlaceholder": "اختر موضوعًا",
       "topics": {
-        "tickets": "التذاكر والطلبات",
-        "refunds": "الاسترداد",
-        "hosting": "تنظيم الفعاليات والمدفوعات",
-        "account": "الحساب",
-        "partnerships": "الشراكات",
+        "partnerships": "Partnership",
+        "sponsorship": "Sponsorship",
+        "collaboration": "Collaboration",
+        "business": "Business enquiry",
         "other": "أخرى"
       },
       "message": "الرسالة",
-      "messagePlaceholder": "أخبرنا كيف يمكننا مساعدتك…",
+      "messagePlaceholder": "Tell us about your enquiry…",
       "counter": "{count, number} / {max, number}",
-      "consent": "بإرسال هذه الرسالة، توافق على أن نتواصل معك بشأن طلبك.",
-      "send": "إرسال الرسالة",
+      "consent": "By sending this enquiry, you agree that we may contact you about it.",
+      "send": "Send enquiry",
       "sending": "جارٍ الإرسال…",
       "sent": {
-        "title": "تم استلام رسالتك",
-        "text": "شكرًا لتواصلك معنا. سيرد عليك أحد أعضاء فريقنا قريبًا عبر البريد الإلكتروني.",
+        "title": "Enquiry received",
+        "text": "Thank you for reaching out. A member of our business relations team will reply to your email soon.",
         "again": "إرسال رسالة أخرى"
       },
       "errors": {
         "fix": "راجع الحقول المحددة.",
         "nameLength": "أدخل اسمك (من 2 إلى 100 حرف).",
         "emailInvalid": "أدخل عنوان بريد إلكتروني صالحًا.",
-        "countryMissing": "اختر بلدك.",
         "topicMissing": "اختر موضوعًا.",
         "messageShort": "أخبرنا بالمزيد قليلًا (10 أحرف على الأقل).",
         "messageLong": "يجب ألا تتجاوز رسالتك 4,000 حرف.",
         "failed": "تعذّر إرسال رسالتك. حاول مرة أخرى، أو راسل support@gventz.com.",
         "captchaWait": "لحظة من فضلك بينما نتحقق من متصفحك، ثم أرسل مرة أخرى.",
-        "captchaLoad": "لم يتم تحميل فحص الأمان. حدّث الصفحة وحاول مرة أخرى."
-      }
+        "captchaLoad": "لم يتم تحميل فحص الأمان. حدّث الصفحة وحاول مرة أخرى.",
+        "companyLong": "The company name can be at most 120 characters."
+      },
+      "company": "Company name",
+      "companyPlaceholder": "Your organisation (optional)"
     }
   },
   "about": {

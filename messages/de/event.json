@@ -203,7 +203,8 @@
     "open": "In Google Maps öffnen",
     "show": "Karte anzeigen",
     "title": "Karte von {place}",
-    "imageAlt": "Karte mit {place}"
+    "imageAlt": "Karte mit {place}",
+    "note": "Die Karte stammt von Google Maps. Google kann eigene Cookies setzen, sobald Sie sie anzeigen."
   },
   "summary": {
     "ticketsTitle": "Tickets",

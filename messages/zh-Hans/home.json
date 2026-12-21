@@ -34,31 +34,30 @@
     "discover": {
       "title": "发现",
       "allEvents": "全部活动",
-      "pricing": "价格",
-      "createEvent": "创建活动"
+      "pricing": "价格"
     },
     "hosts": {
       "title": "主办方",
       "host": "举办活动",
-      "help": "帮助中心",
-      "refunds": "退款"
+      "payouts": "Payouts"
     },
     "company": {
       "title": "公司",
       "about": "关于 G-ventZ",
-      "contact": "联系我们"
+      "business": "Business & partnerships"
     },
-    "contact": {
-      "title": "联系",
-      "support": "支持",
-      "visitHelp": "访问帮助中心",
-      "forHosts": "活动主办方",
-      "getStarted": "立即开始"
+    "support": {
+      "title": "Support",
+      "help": "Help centre",
+      "refunds": "Refunds",
+      "portal": "Support portal"
     },
     "legal": {
       "label": "法律信息",
       "terms": "条款",
-      "privacy": "隐私"
-    }
+      "privacy": "Privacy Policy"
+    },
+    "rights": "© {year, number, ::group-off} G-ventZ. All rights reserved.",
+    "poweredBy": "Powered by Hivaprod Technologies"
   }
 }

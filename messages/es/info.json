@@ -92,8 +92,8 @@
     },
     "eyebrow": "Ayuda y contacto",
     "title": "¿Cómo podemos ayudarte?",
-    "text": "Encuentra respuestas rápidas abajo, o envíanos un mensaje y nuestro equipo te responderá por correo.",
-    "portal": "Need a hand? <link>Raise a ticket in our support portal</link> and our team picks it up.",
+    "text": "Find quick answers below, or visit our Support Portal for assistance with your tickets, account, payments or events.",
+    "portal": "Need further assistance? <link>Raise a support ticket</link> and our team will be happy to assist you.",
     "quick": {
       "label": "Ayuda rápida",
       "tickets": {
@@ -115,16 +115,16 @@
       "legalLinks": "Lee nuestros <terms>Términos</terms> y nuestra <privacy>Política de privacidad</privacy>."
     },
     "contact": {
-      "label": "Contacto",
-      "title": "Hablemos.",
-      "text": "Si necesitas ayuda con una entrada, un reembolso o tus eventos, o quieres trabajar con G-ventZ, nuestro equipo está para escucharte.",
+      "label": "Business & partnerships",
+      "title": "Let's work together.",
+      "text": "Interested in partnering with G-ventZ, exploring business opportunities or discussing potential collaborations? We'd love to hear from you.",
       "note1": {
-        "title": "Cuéntanos qué necesitas",
-        "text": "Elige un tema y danos suficientes detalles para enviar tu consulta a la persona adecuada."
+        "title": "Tell us about your organisation",
+        "text": "Choose a topic and share enough detail for us to send your enquiry to the right person."
       },
       "note2": {
         "title": "Te respondemos directamente",
-        "text": "Tu mensaje llega en privado al equipo de soporte de G-ventZ, y respondemos a la dirección de correo que indiques."
+        "text": "Your enquiry goes to the G-ventZ business relations team, and we answer at the email address you give."
       },
       "mapLabel": "Mapa del mundo punteado que destaca Lagos, Nigeria",
       "pin": "Lagos, Nigeria",
@@ -141,47 +141,46 @@
       },
       "caption": "G-ventZ tiene su sede en Lagos, Nigeria.",
       "panelLabel": "Contacta con nuestro equipo",
-      "panelTitle": "Envíanos un mensaje",
-      "panelText": "Completa el formulario y te responderemos a la dirección de correo que indiques.",
+      "panelTitle": "Reach our team",
+      "panelText": "Submit your business or partnership enquiry.",
       "name": "Nombre completo",
       "namePlaceholder": "Tu nombre completo",
       "email": "Correo electrónico",
       "emailPlaceholder": "tu@ejemplo.com",
-      "country": "País",
-      "countryPlaceholder": "Elige tu país",
       "topic": "Tema",
       "topicPlaceholder": "Elige un tema",
       "topics": {
-        "tickets": "Entradas y pedidos",
-        "refunds": "Reembolsos",
-        "hosting": "Organización y pagos",
-        "account": "Cuenta",
-        "partnerships": "Alianzas",
+        "partnerships": "Partnership",
+        "sponsorship": "Sponsorship",
+        "collaboration": "Collaboration",
+        "business": "Business enquiry",
         "other": "Otro"
       },
       "message": "Mensaje",
-      "messagePlaceholder": "Cuéntanos cómo podemos ayudarte…",
+      "messagePlaceholder": "Tell us about your enquiry…",
       "counter": "{count, number} / {max, number}",
-      "consent": "Al enviar este mensaje, aceptas que te contactemos sobre tu consulta.",
-      "send": "Enviar mensaje",
+      "consent": "By sending this enquiry, you agree that we may contact you about it.",
+      "send": "Send enquiry",
       "sending": "Enviando…",
       "sent": {
-        "title": "Mensaje recibido",
-        "text": "Gracias por escribirnos. Alguien de nuestro equipo te responderá pronto por correo.",
+        "title": "Enquiry received",
+        "text": "Thank you for reaching out. A member of our business relations team will reply to your email soon.",
         "again": "Enviar otro"
       },
       "errors": {
         "fix": "Revisa los campos marcados.",
         "nameLength": "Escribe tu nombre (de 2 a 100 caracteres).",
         "emailInvalid": "Escribe una dirección de correo válida.",
-        "countryMissing": "Elige tu país.",
         "topicMissing": "Elige un tema.",
         "messageShort": "Cuéntanos un poco más (al menos 10 caracteres).",
         "messageLong": "Tu mensaje debe tener menos de 4000 caracteres.",
         "failed": "No pudimos enviar tu mensaje. Inténtalo de nuevo o escribe a support@gventz.com.",
         "captchaWait": "Un momento mientras comprobamos tu navegador; luego envía de nuevo.",
-        "captchaLoad": "La comprobación de seguridad no se cargó. Actualiza la página e inténtalo de nuevo."
-      }
+        "captchaLoad": "La comprobación de seguridad no se cargó. Actualiza la página e inténtalo de nuevo.",
+        "companyLong": "The company name can be at most 120 characters."
+      },
+      "company": "Company name",
+      "companyPlaceholder": "Your organisation (optional)"
     }
   },
   "about": {

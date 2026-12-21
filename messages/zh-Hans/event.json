@@ -203,7 +203,8 @@
     "open": "在 Google 地图中打开",
     "show": "显示地图",
     "title": "{place}的地图",
-    "imageAlt": "显示{place}的地图"
+    "imageAlt": "显示{place}的地图",
+    "note": "地图来自 Google 地图。显示地图后，Google 可能会设置其自己的 Cookie。"
   },
   "summary": {
     "ticketsTitle": "门票",

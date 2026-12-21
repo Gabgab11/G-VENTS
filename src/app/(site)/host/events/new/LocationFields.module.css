@@ -17,3 +17,6 @@
   background: var(--color-surface);
   filter: grayscale(.2) contrast(1.05);
 }
+
+/* "Show map" and its note, in place of the map until the host asks for it. */
+.mapGate { display: grid; justify-items: start; gap: var(--space-1); margin-block: var(--space-1) 10px; }
