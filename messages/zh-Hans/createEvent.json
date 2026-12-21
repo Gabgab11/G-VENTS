@@ -140,7 +140,9 @@
     "mapsLink": "Google 地图链接（可选）",
     "mapsError": "{hint} 或留空。",
     "mapsHelpWithMap": "如果上方地图显示的位置正确，则无需填写。添加链接可将嘉宾引导到准确的入口或位置。",
-    "mapsHelp": "在 Google 地图中打开场地，点按“分享”并复制链接。嘉宾可用它导航。"
+    "mapsHelp": "在 Google 地图中打开场地，点按“分享”并复制链接。嘉宾可用它导航。",
+    "showMap": "显示地图",
+    "mapNote": "地图来自 Google 地图。显示地图后，Google 可能会设置其自己的 Cookie。"
   },
   "venue": {
     "label": "地点 / 场地地址",

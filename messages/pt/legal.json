@@ -168,7 +168,19 @@
         "title": "Serviços de terceiros"
       },
       "cookiesAndLocalStorage": {
-        "title": "Cookies e armazenamento local"
+        "title": "Cookies e armazenamento local",
+        "p1": "Usamos apenas os cookies e o armazenamento do navegador de que o site precisa para funcionar e lembrar suas configurações. Não usamos cookies de publicidade nem de análise e não rastreamos você em outros sites.",
+        "p2": "Isto é tudo o que a G-ventZ guarda no seu navegador ou carrega de outras empresas:",
+        "b1": "Cookies de login (nomes que começam com \"sb-\"): mantêm você conectado. São criados só quando você entra, removidos quando você sai e não podem ser lidos por scripts da página. São estritamente necessários.",
+        "b2": "Configuração de exibição (armazenamento do navegador): lembra se você escolheu o tema claro ou escuro.",
+        "b3": "Sugestão de idioma (armazenamento do navegador): lembra que você fechou a sugestão de trocar de idioma, para que ela não apareça de novo.",
+        "b4": "Configurações de organizador (armazenamento do navegador, só organizadores): lembram que você fechou o aviso do perfil e se fixou o menu de organizador.",
+        "b5": "Animação da página inicial (armazenamento de sessão): apagada quando você fecha a aba.",
+        "b6": "Google Maps: as páginas de eventos e o formulário de eventos carregam um mapa só quando você toca em \"Mostrar mapa\". O Google então recebe seu endereço IP e pode definir os próprios cookies, conforme a política de privacidade do Google. \"Abrir no Google Maps\" leva você ao site do Google.",
+        "b7": "Cloudflare Turnstile: o login por código, a redefinição e a troca de senha e o formulário de contato fazem uma verificação da Cloudflare que distingue pessoas de tráfego automatizado. Para isso, a Cloudflare processa informações técnicas do seu navegador, conforme a própria política de privacidade.",
+        "b8": "Pagamentos: se você comprar um ingresso pago, pagará na página do nosso provedor de pagamento, que usa os próprios cookies conforme a própria política.",
+        "a1": "O armazenamento do navegador fica no seu dispositivo; nós não o recebemos. Como usamos apenas cookies e configurações necessários, não exibimos um aviso de cookies. Você pode apagar cookies e dados do site nas configurações do navegador a qualquer momento: você será desconectado e suas configurações voltarão ao padrão.",
+        "a2": "Se um dia adicionarmos cookies de análise ou de publicidade, pediremos seu consentimento antes e atualizaremos esta seção."
       },
       "dataRetention": {
         "title": "Retenção de dados"

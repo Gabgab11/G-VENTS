@@ -31,7 +31,7 @@ export default async function AboutSection({ event }: { event: EventPage }) {
             location={event.location}
             title={place.title}
             subtitle={place.line || undefined}
-            labels={{ open: t("map.open"), show: t("map.show"), mapTitle: t("map.title", { place: place.title }), imageAlt: t("map.imageAlt", { place: place.title }) }}
+            labels={{ open: t("map.open"), show: t("map.show"), mapNote: t("map.note"), mapTitle: t("map.title", { place: place.title }), imageAlt: t("map.imageAlt", { place: place.title }) }}
           />
         )}
       </div>

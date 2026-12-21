@@ -34,31 +34,30 @@
     "discover": {
       "title": "Discover",
       "allEvents": "All events",
-      "pricing": "Pricing",
-      "createEvent": "Create event"
+      "pricing": "Pricing"
     },
     "hosts": {
       "title": "For hosts",
       "host": "Host an event",
-      "help": "Help centre",
-      "refunds": "Refunds"
+      "payouts": "Payouts"
     },
     "company": {
       "title": "Company",
       "about": "About G-ventZ",
-      "contact": "Contact"
+      "business": "Business & partnerships"
     },
-    "contact": {
-      "title": "Contact",
-      "support": "Support",
-      "visitHelp": "Visit help centre",
-      "forHosts": "For event hosts",
-      "getStarted": "Get started"
+    "support": {
+      "title": "Support",
+      "help": "Help centre",
+      "refunds": "Refunds",
+      "portal": "Support portal"
     },
     "legal": {
       "label": "Legal",
       "terms": "Terms",
-      "privacy": "Privacy"
-    }
+      "privacy": "Privacy Policy"
+    },
+    "rights": "© {year, number, ::group-off} G-ventZ. All rights reserved.",
+    "poweredBy": "Powered by Hivaprod Technologies"
   }
 }

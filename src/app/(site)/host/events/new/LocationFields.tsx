@@ -75,6 +75,8 @@ export default function LocationFields({
   const [note, setNote] = useState("");
   const [mapsUrl, setMapsUrl] = useState(defaultMapsUrl);
   const [mapsError, setMapsError] = useState("");
+  // Click-to-load: the src the host chose to show. A new place has a new src, so its map waits for a click again.
+  const [mapShownFor, setMapShownFor] = useState<string | null>(null);
   const cache = useRef(new Map<string, CountryReference | null>());
 
   const country = countries.find((c) => c.code === countryCode);
@@ -178,7 +180,14 @@ export default function LocationFields({
         onForget={() => { setPlace(null); setNote(""); }}
       />
       {note && <p className={`${styles.hint} ${styles.note}`} role="status">{note}</p>}
-      {src && <iframe className={styles.map} src={src} title={t("mapOf", { venue: venue || t("theVenue") })} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" />}
+      {/* Click-to-load: nothing is requested from Google until the host presses "Show map" (privacy policy, cookies). */}
+      {src && mapShownFor === src && <iframe className={styles.map} src={src} title={t("mapOf", { venue: venue || t("theVenue") })} loading="lazy" referrerPolicy="strict-origin-when-cross-origin" />}
+      {src && mapShownFor !== src && (
+        <div className={styles.mapGate}>
+          <Button type="button" size="sm" variant="secondary" onClick={() => setMapShownFor(src)}>{t("showMap")}</Button>
+          <p className={styles.hint}>{t("mapNote")}</p>
+        </div>
+      )}
 
       <Field
         label={t("mapsLink")}

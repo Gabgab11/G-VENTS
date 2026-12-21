@@ -15,6 +15,9 @@
 .site-footer-bottom p { margin: 0; }
 .site-footer-meta { display: flex; align-items: center; gap: var(--space-5); flex-wrap: wrap; }
 .site-footer-legal { display: flex; gap: var(--space-5); flex-wrap: wrap; }
+/* Hivaprod publishes G-ventZ: a quiet line under the legal row. */
+.site-footer-powered { padding: 0 0 var(--space-5); color: var(--color-text-muted); font-size: var(--text-body-sm); }
+.site-footer-powered p { margin: 0; }
 .site-footer .socials { display: flex; gap: var(--space-2); margin: 0; padding: 0; list-style: none; }
 .site-footer .socials a, .site-footer .socials-soon { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid var(--color-border-strong); border-radius: var(--radius-full); color: var(--color-text); }
 .site-footer .socials a:hover { color: var(--color-accent); border-color: var(--color-accent); }

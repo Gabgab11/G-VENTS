@@ -34,31 +34,30 @@
     "discover": {
       "title": "اكتشف",
       "allEvents": "كل الفعاليات",
-      "pricing": "الأسعار",
-      "createEvent": "إنشاء فعالية"
+      "pricing": "الأسعار"
     },
     "hosts": {
       "title": "للمنظّمين",
       "host": "نظّم فعالية",
-      "help": "مركز المساعدة",
-      "refunds": "المبالغ المستردة"
+      "payouts": "Payouts"
     },
     "company": {
       "title": "الشركة",
       "about": "عن G-ventZ",
-      "contact": "اتصل بنا"
+      "business": "Business & partnerships"
     },
-    "contact": {
-      "title": "التواصل",
-      "support": "الدعم",
-      "visitHelp": "زُر مركز المساعدة",
-      "forHosts": "لمنظّمي الفعاليات",
-      "getStarted": "ابدأ الآن"
+    "support": {
+      "title": "Support",
+      "help": "Help centre",
+      "refunds": "Refunds",
+      "portal": "Support portal"
     },
     "legal": {
       "label": "قانوني",
       "terms": "الشروط",
-      "privacy": "الخصوصية"
-    }
+      "privacy": "Privacy Policy"
+    },
+    "rights": "© {year, number, ::group-off} G-ventZ. All rights reserved.",
+    "poweredBy": "Powered by Hivaprod Technologies"
   }
 }

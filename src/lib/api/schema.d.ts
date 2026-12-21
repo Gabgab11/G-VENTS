@@ -5496,8 +5496,13 @@ export interface components {
             email: string;
             /** @example Nigeria */
             country?: string;
+            /**
+             * @description The sender's organisation; optional.
+             * @example Hivaprod Technologies
+             */
+            company?: string;
             /** @enum {string} */
-            topic: "tickets" | "refunds" | "hosting" | "account" | "partnerships" | "other";
+            topic: "partnerships" | "sponsorship" | "collaboration" | "business" | "other";
             message: string;
             /** @description Honeypot: hidden on the form and left empty. When filled the answer is the same 202, and nothing is sent. */
             website?: string;

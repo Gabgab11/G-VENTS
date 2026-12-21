@@ -92,8 +92,8 @@
     },
     "eyebrow": "Help & contact",
     "title": "How can we help?",
-    "text": "Find quick answers below, or send us a message and our team will reply by email.",
-    "portal": "Need a hand? <link>Raise a ticket in our support portal</link> and our team picks it up.",
+    "text": "Find quick answers below, or visit our Support Portal for assistance with your tickets, account, payments or events.",
+    "portal": "Need further assistance? <link>Raise a support ticket</link> and our team will be happy to assist you.",
     "quick": {
       "label": "Quick help",
       "tickets": {
@@ -115,16 +115,16 @@
       "legalLinks": "Read our <terms>Terms</terms> and <privacy>Privacy policy</privacy>."
     },
     "contact": {
-      "label": "Contact",
-      "title": "Let's start a conversation.",
-      "text": "Whether you need help with a ticket, a refund or your events, or would like to work with G-ventZ, our team is ready to listen.",
+      "label": "Business & partnerships",
+      "title": "Let's work together.",
+      "text": "Interested in partnering with G-ventZ, exploring business opportunities or discussing potential collaborations? We'd love to hear from you.",
       "note1": {
-        "title": "Tell us what you need",
-        "text": "Choose a topic and share enough detail for us to send your request to the right person."
+        "title": "Tell us about your organisation",
+        "text": "Choose a topic and share enough detail for us to send your enquiry to the right person."
       },
       "note2": {
         "title": "We'll reply directly",
-        "text": "Your message goes privately to the G-ventZ support team, and we answer at the email address you give."
+        "text": "Your enquiry goes to the G-ventZ business relations team, and we answer at the email address you give."
       },
       "mapLabel": "Dotted world map highlighting Lagos, Nigeria",
       "pin": "Lagos, Nigeria",
@@ -141,47 +141,46 @@
       },
       "caption": "G-ventZ is based in Lagos, Nigeria.",
       "panelLabel": "Reach our team",
-      "panelTitle": "Send us a message",
-      "panelText": "Complete the form and we'll reply to the email address you provide.",
+      "panelTitle": "Reach our team",
+      "panelText": "Submit your business or partnership enquiry.",
       "name": "Full name",
       "namePlaceholder": "Your full name",
       "email": "Email address",
       "emailPlaceholder": "you@example.com",
-      "country": "Country",
-      "countryPlaceholder": "Select your country",
       "topic": "Topic",
       "topicPlaceholder": "Select a topic",
       "topics": {
-        "tickets": "Tickets & orders",
-        "refunds": "Refunds",
-        "hosting": "Hosting & payouts",
-        "account": "Account",
-        "partnerships": "Partnerships",
+        "partnerships": "Partnership",
+        "sponsorship": "Sponsorship",
+        "collaboration": "Collaboration",
+        "business": "Business enquiry",
         "other": "Other"
       },
       "message": "Message",
-      "messagePlaceholder": "Tell us how we can help…",
+      "messagePlaceholder": "Tell us about your enquiry…",
       "counter": "{count, number} / {max, number}",
-      "consent": "By sending this message, you agree that we may contact you about your request.",
-      "send": "Send message",
+      "consent": "By sending this enquiry, you agree that we may contact you about it.",
+      "send": "Send enquiry",
       "sending": "Sending…",
       "sent": {
-        "title": "Message received",
-        "text": "Thank you for reaching out. A member of our team will reply to your email soon.",
+        "title": "Enquiry received",
+        "text": "Thank you for reaching out. A member of our business relations team will reply to your email soon.",
         "again": "Send another"
       },
       "errors": {
         "fix": "Check the highlighted fields.",
         "nameLength": "Enter your name (2 to 100 characters).",
         "emailInvalid": "Enter a valid email address.",
-        "countryMissing": "Select your country.",
         "topicMissing": "Select a topic.",
         "messageShort": "Tell us a little more (at least 10 characters).",
         "messageLong": "Keep your message under 4,000 characters.",
         "failed": "We couldn't send your message. Please try again, or email support@gventz.com.",
         "captchaWait": "One moment while we check your browser, then send again.",
-        "captchaLoad": "The security check didn't load. Refresh the page and try again."
-      }
+        "captchaLoad": "The security check didn't load. Refresh the page and try again.",
+        "companyLong": "The company name can be at most 120 characters."
+      },
+      "company": "Company name",
+      "companyPlaceholder": "Your organisation (optional)"
     }
   },
   "about": {
